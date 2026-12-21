@@ -76,6 +76,7 @@ test('discovery uses the configured installation URL, never the request Host', a
         assert.match(xml, /<loc>https:\/\/example\.test\/plan\/<\/loc>/);
         assert.match(xml, /<loc>https:\/\/example\.test\/plan\/sobre\.html<\/loc>/);
         assert.doesNotMatch(xml, /untrusted|admin\.php/);
+        assert.equal(xml, read('sitemap.xml').replaceAll('https://aescoladatatica.fun/', 'https://example.test/plan/'));
 
         response = await fetch(`${base}sitemap`, { method: 'POST' });
         assert.equal(response.status, 405);
@@ -110,7 +111,7 @@ test('official root host uses the fixed public URL without affecting other insta
 
         response = await requestWithHost(`${base}sitemap`, { headers });
         assert.equal(response.status, 200);
-        assert.match(await response.text(), /<loc>https:\/\/aescoladatatica\.fun\/sobre\.html<\/loc>/);
+        assert.equal(await response.text(), read('sitemap.xml'));
 
         const endpoint = base.replace('discovery.php?resource=', 'mcp.php');
         response = await requestWithHost(`${endpoint}?resource=card`, { headers });
@@ -141,6 +142,14 @@ test('official root host uses the fixed public URL without affecting other insta
         'echo json_encode(\\PlanMilT\\Infrastructure\\Http\\PublicUrl::get());'
     ].join(' ');
     assert.equal(execFileSync('php', ['-r', script, path.join(root, 'php/src/Infrastructure/Http/PublicUrl.php')], { encoding: 'utf8' }), 'null');
+});
+
+test('sitemap escapes XML characters in a configured installation URL', async () => {
+    await withServer('https://example.test/plan&map/', async base => {
+        const response = await fetch(`${base}sitemap`);
+        assert.equal(response.status, 200);
+        assert.match(await response.text(), /<loc>https:\/\/example\.test\/plan&amp;map\/sobre\.html<\/loc>/);
+    });
 });
 
 test('homepage negotiates Markdown without replacing preferred HTML', async () => {

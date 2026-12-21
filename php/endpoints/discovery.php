@@ -111,10 +111,24 @@ if ($base === null) {
     exit;
 }
 
-header('Content-Type: application/xml; charset=utf-8');
-echo "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n";
-echo "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n";
-foreach ([$base, $base . 'sobre.html'] as $url) {
-    echo '  <url><loc>' . htmlspecialchars($url, ENT_QUOTES | ENT_XML1, 'UTF-8') . "</loc></url>\n";
+$template = @file_get_contents($root . '/sitemap.xml');
+if ($template === false) {
+    http_response_code(500);
+    header('Content-Type: text/plain; charset=utf-8');
+    echo "Arquivo sitemap.xml indisponível.\n";
+    exit;
 }
-echo "</urlset>\n";
+$sitemap = str_replace(
+    'https://aescoladatatica.fun/',
+    htmlspecialchars($base, ENT_QUOTES | ENT_XML1, 'UTF-8'),
+    $template,
+    $replacements
+);
+if ($replacements === 0) {
+    http_response_code(500);
+    header('Content-Type: text/plain; charset=utf-8');
+    echo "Arquivo sitemap.xml inválido.\n";
+    exit;
+}
+header('Content-Type: application/xml; charset=utf-8');
+echo $sitemap;
