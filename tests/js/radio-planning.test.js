@@ -142,7 +142,16 @@ test('manual coverage form offers the three scenarios and validates supported fr
         assert.match(form.html, /Pequena \(Rápida\).*72 radiais/);
         assert.match(form.html, /value="180" selected>Média \(Padrão\).*180 radiais/);
         assert.match(form.html, /Alta \(Lenta\).*360 radiais/);
-        assert.match(form.html, /<div class="row sensitivity-row">[\s\S]*<div class="col">[\s\S]*Sensibilidade[\s\S]*<div class="col" id="rfPenetrationField">[\s\S]*Penetração\/Difração/);
+        assert.match(form.title, /<i class="fas fa-broadcast-tower" aria-hidden="true"><\/i>/);
+        assert.equal(form.customClass.popup, 'radio-planning-modal');
+        assert.equal(form.confirmButtonColor, '#435f88');
+        assert.equal(form.cancelButtonColor, '#6c757d');
+        assert.equal(form.reverseButtons, true);
+        assert.match(form.html, /class="rf-section-title"><i class="fas fa-sliders-h"/);
+        assert.match(form.html, /class="rf-field" id="rfPenetrationField">[\s\S]*Penetração\/difração/);
+        assert.match(form.html, /class="rf-action-button rf-action-button-destructive"/);
+        assert.match(form.html, /class="rf-action-button rf-action-button-neutral"/);
+        assert.doesNotMatch(form.html, /style="color:red"|👁️|📻|📡/u);
         assert.doesNotMatch(form.html, /Estimativa terrestre simplificada/);
         form.didOpen();
         assert.equal(fields.rfPenetrationField.style.display, 'block');

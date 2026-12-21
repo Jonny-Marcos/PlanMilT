@@ -49,62 +49,190 @@ window.PlanMilT.radioPlanning = Object.freeze({
                     }
 
                     const { value: formValues } = await Swal.fire({
-                        title: '<i class="fas fa-broadcast-tower"></i> Predição de Alcance',
+                        title: '<i class="fas fa-broadcast-tower" aria-hidden="true"></i> Predição de Alcance',
                         html: `
                             <style>
-                                .rf-form { text-align: left; font-size: 13px; }
-                                .rf-form label { display: block; margin-top: 8px; font-weight: bold; color: #333; }
-                                .rf-form input, .rf-form select { width: 100%; padding: 6px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
-                                .rf-form .row { display: flex; gap: 15px; }
-                                .rf-form .col { flex: 1; }
-                                .rf-form .sensitivity-row { align-items: flex-start; }
-                                .rf-form .sensitivity-row #rfPenetrationField { min-width: 0; }
-                                @media (max-width: 520px) {
-                                    .rf-form .sensitivity-row { flex-direction: column; }
-                                    .rf-form .sensitivity-row .col { width: 100%; }
+                                .swal2-popup.radio-planning-modal {
+                                    width: min(820px, calc(100vw - 28px)) !important;
+                                    padding: 20px !important;
                                 }
-                                .watts-display { color: #007bff; font-size: 11px; margin-left: 5px; font-weight: normal; }
-                                .btn-clear-rf { margin-top: 15px; width: 100%; background-color: #dc3545; color: white; border: none; padding: 10px; border-radius: 4px; cursor: pointer; font-weight: bold; }
-                                .btn-clear-rf:hover { background-color: #c82333; }
-                                .rf-actions { display: flex; gap: 10px; }
-                                .rf-actions .btn-clear-rf { flex: 1; }
-                                .btn-reset-rf { background-color: #6c757d; }
-                                .btn-reset-rf:hover { background-color: #5a6268; }
-                                @media (max-width: 520px) { .rf-actions { flex-direction: column; gap: 0; } }
+                                .swal2-popup.radio-planning-modal .swal2-html-container {
+                                    margin: 0;
+                                    padding: 0;
+                                    overflow-x: hidden;
+                                }
+                                .swal2-popup.radio-planning-modal .rf-form {
+                                    max-height: min(64vh, 560px);
+                                    overflow-y: auto;
+                                    padding: 2px;
+                                    color: #263238;
+                                    font-size: 14px;
+                                    text-align: left;
+                                }
+                                .swal2-popup.radio-planning-modal .rf-section {
+                                    margin: 0 0 16px;
+                                    padding: 0 0 14px;
+                                    border-bottom: 1px solid #e1e5eb;
+                                }
+                                .swal2-popup.radio-planning-modal .rf-section:last-child {
+                                    margin-bottom: 0;
+                                    padding-bottom: 0;
+                                    border-bottom: 0;
+                                }
+                                .swal2-popup.radio-planning-modal .rf-section-title {
+                                    display: flex;
+                                    align-items: center;
+                                    gap: 8px;
+                                    margin: 0 0 10px;
+                                    color: #34495e;
+                                    font-size: 14px;
+                                    font-weight: 700;
+                                }
+                                .swal2-popup.radio-planning-modal .rf-section-title i {
+                                    width: 18px;
+                                    color: #435f88;
+                                    text-align: center;
+                                }
+                                .swal2-popup.radio-planning-modal .rf-grid {
+                                    display: grid;
+                                    grid-template-columns: repeat(2, minmax(0, 1fr));
+                                    gap: 12px;
+                                }
+                                .swal2-popup.radio-planning-modal .rf-field {
+                                    min-width: 0;
+                                }
+                                .swal2-popup.radio-planning-modal .rf-field label {
+                                    display: block;
+                                    margin: 0 0 5px;
+                                    color: #34404a;
+                                    font-size: 13px;
+                                    font-weight: 600;
+                                }
+                                .swal2-popup.radio-planning-modal .rf-field input,
+                                .swal2-popup.radio-planning-modal .rf-field select {
+                                    box-sizing: border-box;
+                                    width: 100%;
+                                    height: 40px;
+                                    margin: 0;
+                                    padding: 7px 9px;
+                                    border: 1px solid #c5cad2;
+                                    border-radius: 6px;
+                                    background-color: #fff;
+                                    color: #263238;
+                                    font: inherit;
+                                }
+                                .swal2-popup.radio-planning-modal .rf-field input:focus,
+                                .swal2-popup.radio-planning-modal .rf-field select:focus {
+                                    border-color: #435f88;
+                                    outline: 2px solid rgba(67, 95, 136, 0.18);
+                                }
+                                .swal2-popup.radio-planning-modal .watts-display {
+                                    color: #435f88;
+                                    font-size: 12px;
+                                    font-weight: 400;
+                                }
+                                .swal2-popup.radio-planning-modal .rf-actions {
+                                    display: flex;
+                                    flex-wrap: wrap;
+                                    gap: 10px;
+                                }
+                                .swal2-popup.radio-planning-modal .rf-action-button {
+                                    display: inline-flex;
+                                    flex: 1 1 220px;
+                                    align-items: center;
+                                    justify-content: center;
+                                    gap: 7px;
+                                    min-height: 40px;
+                                    padding: 8px 12px;
+                                    border: 1px solid transparent;
+                                    border-radius: 6px;
+                                    color: #fff;
+                                    cursor: pointer;
+                                    font: inherit;
+                                    font-size: 13px;
+                                    font-weight: 600;
+                                }
+                                .swal2-popup.radio-planning-modal .rf-action-button:focus-visible {
+                                    outline: 3px solid #435f88;
+                                    outline-offset: 2px;
+                                }
+                                .swal2-popup.radio-planning-modal .rf-action-button-destructive {
+                                    background: #b42318;
+                                }
+                                .swal2-popup.radio-planning-modal .rf-action-button-destructive:hover {
+                                    background: #912018;
+                                }
+                                .swal2-popup.radio-planning-modal .rf-action-button-neutral {
+                                    border-color: #c5cad2;
+                                    background: #f3f5f7;
+                                    color: #34404a;
+                                }
+                                .swal2-popup.radio-planning-modal .rf-action-button-neutral:hover {
+                                    background: #e8ebef;
+                                }
+                                @media (max-width: 560px) {
+                                    .swal2-popup.radio-planning-modal {
+                                        padding: 16px !important;
+                                    }
+                                    .swal2-popup.radio-planning-modal .rf-grid {
+                                        grid-template-columns: minmax(0, 1fr);
+                                    }
+                                    .swal2-popup.radio-planning-modal .rf-action-button {
+                                        flex-basis: 100%;
+                                    }
+                                }
                             </style>
                             <div class="rf-form">
-                                <label>Tipo de Simulação</label>
-                                <select id="rfPreset" style="background-color:#e8f4f8; font-weight:bold;">
-                                    <option value="custom">Personalizado / Manual (RF)</option>
-                                    <option value="optical" style="color:red;">👁️ Ótico (Linha de Visada / Câmera / Armamento)</option>
-                                    <option value="harris_hh">📻 Harris RF-7800V-HH (VHF Portátil 10W)</option>
-                                    <option value="harris_v51x">📻 Harris RF-7800V-V51X (VHF Veicular 50W)</option>
-                                    <option value="apx2000">📻 Motorola APX 2000 (800MHz Portátil 3W)</option>
-                                    <option value="gtr8000">📻 Motorola GTR-8000 (800MHz Repetidora 100W)</option>
-                                    <option value="airgrid_m5">📡 Ubiquiti AirGrid M5 (5.8GHz Dados PTP)</option>
-                                </select>
-                                <hr style="margin: 10px 0; border: 0.5px solid #eee;">
-                                
-                                <label>Modo de Predição</label>
-                                <select id="rfMode">
-                                    <option value="ptp">Enlace Ponto-a-Ponto (PTP)</option>
-                                    <option value="coverage" selected>Área de Cobertura</option>
-                                </select>
-                                
-                                <!-- PARÂMETROS EXCLUSIVOS DE RF (Ocultos no modo Ótico) -->
-                                <div id="rfSpecificOptions">
-                                    <div class="row">
-                                        <div class="col"><label>Freq. (MHz)</label><input id="rfFreq" type="number" step="0.1" value="450"></div>
-                                        <div class="col"><label>Potência Tx (dBm) <span id="wattsDisplay" class="watts-display"></span></label><input id="rfTxPower" type="number" value="37"></div>
+                                <section class="rf-section">
+                                    <h4 class="rf-section-title"><i class="fas fa-sliders-h" aria-hidden="true"></i> Perfil e modo da simulação</h4>
+                                    <div class="rf-grid">
+                                        <div class="rf-field">
+                                            <label for="rfPreset">Perfil de rádio/visada</label>
+                                            <select id="rfPreset">
+                                                <option value="custom">Personalizado / Manual (RF)</option>
+                                                <option value="optical">Ótico (Linha de Visada / Câmera / Armamento)</option>
+                                                <option value="harris_hh">Harris RF-7800V-HH (VHF Portátil 10W)</option>
+                                                <option value="harris_v51x">Harris RF-7800V-V51X (VHF Veicular 50W)</option>
+                                                <option value="apx2000">Motorola APX 2000 (800MHz Portátil 3W)</option>
+                                                <option value="gtr8000">Motorola GTR-8000 (800MHz Repetidora 100W)</option>
+                                                <option value="airgrid_m5">Ubiquiti AirGrid M5 (5.8GHz Dados PTP)</option>
+                                            </select>
+                                        </div>
+                                        <div class="rf-field">
+                                            <label for="rfMode">Modo de predição</label>
+                                            <select id="rfMode">
+                                                <option value="ptp">Enlace Ponto-a-Ponto (PTP)</option>
+                                                <option value="coverage" selected>Área de Cobertura</option>
+                                            </select>
+                                        </div>
                                     </div>
-                                    <div class="row">
-                                        <div class="col"><label>Ganho Tx (dBi)</label><input id="rfTxGain" type="number" value="2"></div>
-                                        <div class="col"><label>Ganho Rx (dBi)</label><input id="rfRxGain" type="number" value="2"></div>
-                                    </div>
-                                    <div class="row sensitivity-row">
-                                        <div class="col"><label>Sensibilidade (dBm)</label><input id="rfRxSens" type="number" value="-105"></div>
-                                        <div class="col" id="rfPenetrationField">
-                                            <label for="rfPenetration">Penetração/Difração (cobertura RF)</label>
+                                </section>
+
+                                <section class="rf-section" id="rfSpecificOptions">
+                                    <h4 class="rf-section-title"><i class="fas fa-broadcast-tower" aria-hidden="true"></i> Parâmetros de rádio</h4>
+                                    <div class="rf-grid">
+                                        <div class="rf-field">
+                                            <label for="rfFreq">Frequência (MHz)</label>
+                                            <input id="rfFreq" type="number" step="0.1" value="450">
+                                        </div>
+                                        <div class="rf-field">
+                                            <label for="rfTxPower">Potência Tx (dBm) <span id="wattsDisplay" class="watts-display"></span></label>
+                                            <input id="rfTxPower" type="number" value="37">
+                                        </div>
+                                        <div class="rf-field">
+                                            <label for="rfTxGain">Ganho Tx (dBi)</label>
+                                            <input id="rfTxGain" type="number" value="2">
+                                        </div>
+                                        <div class="rf-field">
+                                            <label for="rfRxGain">Ganho Rx (dBi)</label>
+                                            <input id="rfRxGain" type="number" value="2">
+                                        </div>
+                                        <div class="rf-field">
+                                            <label for="rfRxSens">Sensibilidade (dBm)</label>
+                                            <input id="rfRxSens" type="number" value="-105">
+                                        </div>
+                                        <div class="rf-field" id="rfPenetrationField">
+                                            <label for="rfPenetration">Penetração/difração (cobertura RF)</label>
                                             <select id="rfPenetration">
                                                 <option value="high">Alta (Otimista)</option>
                                                 <option value="medium" selected>Média (Equilibrada)</option>
@@ -112,35 +240,57 @@ window.PlanMilT.radioPlanning = Object.freeze({
                                             </select>
                                         </div>
                                     </div>
-                                </div>
-                                
-                                <!-- PARÂMETROS GERAIS (Alturas e Raio) -->
-                                <div class="row">
-                                    <div class="col"><label>Altura Base / Tx (m)</label><input id="rfTxHeight" type="number" step="0.1" value="1.5"></div>
-                                    <div class="col"><label>Altura Alvo / Rx (m)</label><input id="rfRxHeight" type="number" step="0.1" value="1.5"></div>
-                                </div>
-                                <div class="row" id="colRadius">
-                                    <div class="col"><label>Raio Máx de Varredura (km)</label><input id="rfRadius" type="number" step="0.1" value="5"></div>
-                                    <div class="col">
-                                        <label for="rfResolution">Resolução (Precisão)</label>
-                                        <select id="rfResolution">
-                                            <option value="72">Pequena (Rápida) — 72 radiais</option>
-                                            <option value="180" selected>Média (Padrão) — 180 radiais</option>
-                                            <option value="360">Alta (Lenta) — 360 radiais</option>
-                                        </select>
+                                </section>
+
+                                <section class="rf-section">
+                                    <h4 class="rf-section-title"><i class="fas fa-ruler-combined" aria-hidden="true"></i> Parâmetros do enlace</h4>
+                                    <div class="rf-grid">
+                                        <div class="rf-field">
+                                            <label for="rfTxHeight">Altura base / Tx (m)</label>
+                                            <input id="rfTxHeight" type="number" step="0.1" value="1.5">
+                                        </div>
+                                        <div class="rf-field">
+                                            <label for="rfRxHeight">Altura alvo / Rx (m)</label>
+                                            <input id="rfRxHeight" type="number" step="0.1" value="1.5">
+                                        </div>
                                     </div>
-                                </div>
-                                
+                                </section>
+
+                                <section class="rf-section" id="colRadius">
+                                    <h4 class="rf-section-title"><i class="fas fa-bullseye" aria-hidden="true"></i> Parâmetros da cobertura</h4>
+                                    <div class="rf-grid">
+                                        <div class="rf-field">
+                                            <label for="rfRadius">Raio máximo de varredura (km)</label>
+                                            <input id="rfRadius" type="number" step="0.1" value="5">
+                                        </div>
+                                        <div class="rf-field">
+                                            <label for="rfResolution">Resolução (precisão)</label>
+                                            <select id="rfResolution">
+                                                <option value="72">Pequena (Rápida) — 72 radiais</option>
+                                                <option value="180" selected>Média (Padrão) — 180 radiais</option>
+                                                <option value="360">Alta (Lenta) — 360 radiais</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </section>
+
+                                <section class="rf-section">
+                                    <h4 class="rf-section-title"><i class="fas fa-tools" aria-hidden="true"></i> Ações auxiliares</h4>
                                 <div class="rf-actions">
-                                    <button type="button" id="btnClearRFLayers" class="btn-clear-rf"><i class="fas fa-trash"></i> Limpar Simulações Anteriores</button>
-                                    <button type="button" id="btnResetRFPresets" class="btn-clear-rf btn-reset-rf"><i class="fas fa-undo"></i> Restaurar Presets Iniciais</button>
+                                    <button type="button" id="btnClearRFLayers" class="rf-action-button rf-action-button-destructive"><i class="fas fa-trash" aria-hidden="true"></i> Limpar simulações anteriores</button>
+                                    <button type="button" id="btnResetRFPresets" class="rf-action-button rf-action-button-neutral"><i class="fas fa-undo" aria-hidden="true"></i> Restaurar presets iniciais</button>
                                 </div>
+                                </section>
                             </div>
                         `,
                         focusConfirm: false,
                         showCancelButton: true,
-                        confirmButtonText: 'Ativar Ferramenta',
-                        cancelButtonText: 'Cancelar',
+                        confirmButtonText: '<i class="fas fa-crosshairs" aria-hidden="true"></i> Ativar ferramenta',
+                        cancelButtonText: '<i class="fas fa-times" aria-hidden="true"></i> Cancelar',
+                        confirmButtonColor: '#435f88',
+                        cancelButtonColor: '#6c757d',
+                        reverseButtons: true,
+                        customClass: { popup: 'radio-planning-modal' },
                         didOpen: () => {
                             /**
                              * Atualiza a indicação de potência em watts a partir do valor em dBm.
