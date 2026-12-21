@@ -202,8 +202,8 @@ window.PlanMilT.militarySymbols = (() => {
         const sets = window.PlanMilTSymbols.catalog;
         let current = normalize(initial);
         const result = await Swal.fire({
-            title: editing ? 'Editar ícone' : 'Criar ícone',
-            customClass: { popup: 'military-symbol-modal' },
+            title: `<i class="fas ${editing ? 'fa-pen' : 'fa-plus'}" aria-hidden="true"></i> ${editing ? 'Editar ícone' : 'Criar ícone'}`,
+            customClass: { popup: 'military-symbol-modal planmilt-dialog' },
             html: `<style>
 .swal2-popup.military-symbol-modal{box-sizing:border-box;width:calc(100vw - 24px)!important;max-width:none;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow-y:auto;padding:16px!important}
 .swal2-popup.military-symbol-modal .swal2-html-container{margin:0;overflow:visible}
@@ -251,8 +251,11 @@ window.PlanMilT.militarySymbols = (() => {
 <p>Guardados neste navegador. Excluir da bandeja não remove ícones do mapa.</p>
 <div id="symbolRecentTray" class="recent-symbol-tray"></div></fieldset></div>`,
             showCancelButton: true,
-            confirmButtonText: editing ? 'Aplicar alterações' : 'Selecionar para inserir',
-            cancelButtonText: 'Cancelar',
+            confirmButtonText: editing
+                ? '<i class="fas fa-check" aria-hidden="true"></i> Aplicar alterações'
+                : '<i class="fas fa-plus" aria-hidden="true"></i> Selecionar para inserir',
+            cancelButtonText: '<i class="fas fa-times" aria-hidden="true"></i> Cancelar',
+            reverseButtons: true,
             didOpen: () => {
                 const get = id => document.getElementById(id);
                 const set = get('symbolSet');

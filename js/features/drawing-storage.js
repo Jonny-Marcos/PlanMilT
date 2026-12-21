@@ -217,7 +217,7 @@ window.PlanMilT.drawingAutoSave = (() => {
         }
         const askChoice = choice === undefined;
         const result = await Swal.fire({
-            title: 'Salvar planejamento',
+            title: '<i class="fas fa-save" aria-hidden="true"></i> Salvar planejamento',
             html: `<style>${SAVE_MODAL_STYLES}</style>
 <div id="drawingSaveForm">
     <p class="drawing-save-intro">Informe o nome e a senha do planejamento para salvá-lo no servidor.</p>
@@ -236,10 +236,10 @@ window.PlanMilT.drawingAutoSave = (() => {
     </label>
     <p class="drawing-save-warning">Alterações no mesmo planejamento feitas em outra aba ou dispositivo podem ser sobrescritas.</p>` : ''}
 </div>`,
-            customClass: { popup: 'drawing-save-modal' },
+            customClass: { popup: 'drawing-save-modal planmilt-dialog' },
             showCancelButton: true,
-            confirmButtonText: 'Salvar',
-            cancelButtonText: 'Cancelar',
+            confirmButtonText: '<i class="fas fa-save" aria-hidden="true"></i> Salvar',
+            cancelButtonText: '<i class="fas fa-times" aria-hidden="true"></i> Cancelar',
             reverseButtons: true,
             focusConfirm: false,
             didOpen: () => {

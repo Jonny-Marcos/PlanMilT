@@ -291,7 +291,8 @@
                 if (type === 'polyline') {
                     // Opções de estilo para linhas
                     const { value: dashOption } = await Swal.fire({
-                        title: 'Selecione o estilo da linha',
+                        title: '<i class="fas fa-sliders-h" aria-hidden="true"></i> Selecione o estilo da linha',
+                        customClass: { popup: 'planmilt-dialog planmilt-dialog-compact' },
                         input: 'select',
                         inputOptions: {
                             solid: 'Sólida',
@@ -300,7 +301,9 @@
                             boundary: 'Limite'
                         },
                         inputPlaceholder: 'Selecione um estilo',
-                        showCancelButton: true
+                        showCancelButton: true,
+                        cancelButtonText: 'Cancelar',
+                        reverseButtons: true
                     });
 
                     if (dashOption === 'boundary') {
@@ -357,7 +360,8 @@
                 if (type === 'polygon' || type === 'rectangle' || type === 'circle') {
                     // Apresentar opções de preenchimento para o usuário
                     const { value: fillOption } = await Swal.fire({
-                        title: 'Selecione o tipo de preenchimento',
+                        title: '<i class="fas fa-fill-drip" aria-hidden="true"></i> Selecione o tipo de preenchimento',
+                        customClass: { popup: 'planmilt-dialog planmilt-dialog-compact' },
                         input: 'select',
                         inputOptions: {
                             solid: 'Cor Sólida',
@@ -366,7 +370,9 @@
                             patternDots: 'Padrão "."'
                         },
                         inputPlaceholder: 'Selecione um preenchimento',
-                        showCancelButton: true
+                        showCancelButton: true,
+                        cancelButtonText: 'Cancelar',
+                        reverseButtons: true
                     });
 
                     let properties = { color: defaultColor };
@@ -398,14 +404,16 @@
 
                 if (type === 'marker') {
                     const result = await Swal.fire({
-                        title: 'Adicionar Ícone ou Texto?',
+                        title: '<i class="fas fa-map-marker-alt" aria-hidden="true"></i> Adicionar ícone ou texto?',
+                        customClass: { popup: 'planmilt-dialog planmilt-dialog-compact' },
                         text: "Clique em 'Ícone' para adicionar ícone ou 'Texto' para adicionar um texto.",
                         icon: 'question',
                         showDenyButton: true,
                         showCancelButton: true,
                         confirmButtonText: 'Ícone',
                         denyButtonText: 'Texto',
-                        cancelButtonText: 'Cancelar'
+                        cancelButtonText: 'Cancelar',
+                        reverseButtons: true
                     });
 
                     if (result.isDenied) {

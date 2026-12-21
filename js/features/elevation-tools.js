@@ -149,10 +149,13 @@
                         if (requiresPassword) {
                             // Solicita a senha
                             const { value: senha } = await Swal.fire({
-                                title: `A imagem "${descricao}" requer uma senha`,
+                                title: `<i class="fas fa-lock" aria-hidden="true"></i> A imagem "${descricao}" requer uma senha`,
+                                customClass: { popup: 'planmilt-dialog planmilt-dialog-compact' },
                                 input: 'password',
                                 inputPlaceholder: 'Digite a senha',
-                                showCancelButton: true
+                                showCancelButton: true,
+                                cancelButtonText: 'Cancelar',
+                                reverseButtons: true
                             });
 
                             if (!senha) {

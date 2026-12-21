@@ -1261,7 +1261,9 @@
                 icon: 'warning',
                 showCancelButton: true,
                 confirmButtonText: 'Excluir',
-                cancelButtonText: 'Cancelar'
+                cancelButtonText: 'Cancelar',
+                confirmButtonColor: '#b42318',
+                reverseButtons: true
             });
             if (!confirmation.isConfirmed) return;
             await caches.delete(item.cacheName);
@@ -1357,11 +1359,11 @@
                         + `</span></div>`
                         + `<div class="offline-actions">`
                         + `<button type="button" data-focus-offline="${item.id}" title="Ir para a área do pacote" aria-label="Ir para a área do pacote"><i class="fas fa-crosshairs" aria-hidden="true"></i></button>`
-                        + `<button type="button" data-delete-offline="${item.id}">Excluir</button></div></li>`;
+                        + `<button type="button" class="destructive" data-delete-offline="${item.id}">Excluir</button></div></li>`;
                 }).join('')
                 : '<li class="offline-empty">Nenhum pacote disponível neste navegador.</li>';
             const result = await Swal.fire({
-                title: 'Pacotes offline',
+                title: '<i class="fas fa-cloud-download-alt" aria-hidden="true"></i> Pacotes offline',
                 html: `
                     <style>
                         .swal2-popup.offline-modal{width:min(760px,calc(100vw - 28px))!important;padding:20px!important}
@@ -1372,6 +1374,8 @@
                         #offlineManager .offline-actions,#offlineManager .offline-sources,#offlineManager .offline-zoom{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
                         #offlineManager button{border:1px solid #9aa8b8;border-radius:6px;background:#f5f7fa;padding:8px 12px;cursor:pointer}
                         #offlineManager button.primary{background:#435f88;color:#fff;border-color:#435f88}
+                        #offlineManager button.destructive{background:#b42318;color:#fff;border-color:#b42318}
+                        #offlineManager button.destructive:hover{background:#912018}
                         #offlineManager button:disabled{opacity:.55;cursor:not-allowed}
                         #offlineManager select{width:min(240px,70vw);max-width:100%;border:1px solid #c5cad2;border-radius:5px;padding:6px;background:#fff}
                         #offlineManager ul{list-style:none;margin:8px 0 0;padding:0;max-height:180px;overflow:auto}
@@ -1421,7 +1425,7 @@
                             <small>A exclusão remove os tiles do navegador; SRTM continua em <code>SRTM3/</code>. Os dados do pacote ficam no perfil deste navegador e devem ser protegidos conforme a sensibilidade da área.</small>
                         </section>
                     </div>`,
-                customClass: { popup: 'offline-modal' },
+                customClass: { popup: 'offline-modal planmilt-dialog' },
                 showConfirmButton: false,
                 showCancelButton: true,
                 cancelButtonText: 'Fechar',

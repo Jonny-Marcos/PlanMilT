@@ -21,7 +21,9 @@ window.PlanMilT.suggestions = (() => {
 #suggestionsContent label{display:block;font-weight:600;margin:10px 0 4px}
 #suggestionsContent input,#suggestionsContent textarea{box-sizing:border-box;width:100%;padding:8px;border:1px solid #c5cad2;border-radius:6px;font:inherit}
 #suggestionsContent textarea{min-height:120px;resize:vertical}
-#suggestionsContent button{min-height:36px;margin:6px 6px 0 0;padding:6px 10px;border:1px solid #435f88;border-radius:6px;background:#fff;color:#27364a;cursor:pointer}
+#suggestionsContent button{min-height:40px;margin:6px 6px 0 0;padding:7px 12px;border:1px solid #c5cad2;border-radius:6px;background:#f3f5f7;color:#34404a;cursor:pointer;font:600 13px/1.3 sans-serif}
+#suggestionsContent #newSuggestion,#suggestionsContent #retrySuggestion{border-color:#435f88;background:#435f88;color:#fff}
+#suggestionsContent #newSuggestion:hover,#suggestionsContent #retrySuggestion:hover{background:#344c6d}
 `;
 
     /** @param {number} length Quantidade de bytes aleatórios. @returns {string} Valor hexadecimal. */
@@ -76,16 +78,19 @@ window.PlanMilT.suggestions = (() => {
     /** @param {Object} value Estado local. @param {Object|null} suggestion Registro para edição. */
     async function edit(value, suggestion = null) {
         const result = await Swal.fire({
-            title: suggestion ? 'Editar sugestão' : 'Nova sugestão',
-            customClass: { popup: 'suggestions-modal' },
+            title: `<i class="fas ${suggestion ? 'fa-pen' : 'fa-lightbulb'}" aria-hidden="true"></i> ${suggestion ? 'Editar sugestão' : 'Nova sugestão'}`,
+            customClass: { popup: 'suggestions-modal planmilt-dialog' },
             html: `<style>${styles}</style><div id="suggestionsContent">
                 <p>Não inclua dados pessoais ou informações sensíveis. A sugestão será enviada ao administrador desta instalação.</p>
                 <label for="suggestionTitle">Título</label><input id="suggestionTitle" maxlength="200">
                 <label for="suggestionDescription">Descrição</label><textarea id="suggestionDescription" maxlength="8000"></textarea>
             </div>`,
             showCancelButton: true,
-            confirmButtonText: suggestion ? 'Salvar' : 'Enviar',
-            cancelButtonText: 'Voltar',
+            confirmButtonText: suggestion
+                ? '<i class="fas fa-save" aria-hidden="true"></i> Salvar'
+                : '<i class="fas fa-paper-plane" aria-hidden="true"></i> Enviar',
+            cancelButtonText: '<i class="fas fa-arrow-left" aria-hidden="true"></i> Voltar',
+            reverseButtons: true,
             showLoaderOnConfirm: true,
             allowOutsideClick: () => !Swal.isLoading(),
             didOpen: () => {
@@ -136,13 +141,13 @@ window.PlanMilT.suggestions = (() => {
             return;
         }
         await Swal.fire({
-            title: 'Sugestões de desenvolvimento',
-            customClass: { popup: 'suggestions-modal' },
+            title: '<i class="fas fa-lightbulb" aria-hidden="true"></i> Sugestões de desenvolvimento',
+            customClass: { popup: 'suggestions-modal planmilt-dialog' },
             html: `<style>${styles}</style><div id="suggestionsContent">
                 <p>Disponíveis somente neste navegador. Limpar seus dados impede recuperar o histórico. As sugestões vão ao administrador desta instalação e só podem ser editadas antes da análise.</p>
                 <div id="suggestionsList" class="suggestions-list"></div>
-                <button type="button" id="newSuggestion">Nova sugestão</button>
-                <button type="button" id="retrySuggestion" hidden>Reenviar sugestão pendente</button>
+                <button type="button" id="newSuggestion"><i class="fas fa-plus" aria-hidden="true"></i> Nova sugestão</button>
+                <button type="button" id="retrySuggestion" hidden><i class="fas fa-paper-plane" aria-hidden="true"></i> Reenviar sugestão pendente</button>
             </div>`,
             confirmButtonText: 'Fechar',
             didOpen: () => {
@@ -168,7 +173,7 @@ window.PlanMilT.suggestions = (() => {
                     if (record.status === 'pending') {
                         const button = document.createElement('button');
                         button.type = 'button';
-                        button.textContent = 'Editar';
+                        button.innerHTML = '<i class="fas fa-pen" aria-hidden="true"></i> Editar';
                         button.addEventListener('click', () => { void edit(value, record); });
                         article.appendChild(button);
                     }

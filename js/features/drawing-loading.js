@@ -4,10 +4,12 @@
  */
             document.getElementById('loadDrawings').addEventListener('click', async function() {
                 const { value: planName } = await Swal.fire({
-                    title: 'Nome do planejamento',
+                    title: '<i class="fas fa-folder-open" aria-hidden="true"></i> Carregar planejamento',
+                    customClass: { popup: 'planmilt-dialog planmilt-dialog-compact' },
                     input: 'text',
                     inputPlaceholder: 'Nome do planejamento',
                     showCancelButton: true,
+                    reverseButtons: true,
                     cancelButtonText: 'Cancelar',
                     confirmButtonText: 'Confirmar',
                     inputValidator: (value) => {
@@ -67,12 +69,14 @@
                     });
 
                     const { isConfirmed: escolha } = localData ? { isConfirmed: true } : await Swal.fire({
-                        title: 'Como deseja carregar o planejamento?',
+                        title: '<i class="fas fa-folder-open" aria-hidden="true"></i> Como deseja carregar o planejamento?',
+                        customClass: { popup: 'planmilt-dialog planmilt-dialog-compact' },
                         text: "Escolha 'Edição' para editar o planejamento ou 'Camada não editável' para abri-lo como uma nova camada.",
                         icon: 'question',
                         showCancelButton: true,
                         confirmButtonText: 'Edição',
-                        cancelButtonText: 'Camada não editável'
+                        cancelButtonText: 'Camada não editável',
+                        reverseButtons: true
                     });
 
                     const coverageFeatures = geoJsonData.features.filter(feature => feature.properties && feature.properties.coverageImage);

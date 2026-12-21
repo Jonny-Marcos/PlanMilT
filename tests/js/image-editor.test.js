@@ -413,7 +413,7 @@ test('theme editor initializes its map once and supports opening and closing in 
     document.getElementById('imageEditorTools').click('click', {
         target: Object.assign(new FakeElement(), { dataset: { imageEditorAction: 'save' } })
     });
-    assert.equal(alertCalls[0].title, 'Salvar Imagem');
+    assert.equal(alertCalls[0].title, '<i class="fas fa-save" aria-hidden="true"></i> Salvar imagem');
     assert.equal(document.body.classes.has('image-editor-alert-open'), true);
     document.getElementById('imageEditorBrightness').value = '1.25';
     document.getElementById('imageEditorContrast').value = '1.2';
@@ -456,7 +456,7 @@ test('theme editor initializes its map once and supports opening and closing in 
 
     alertResults.push('41', 'theme-secret');
     await document.getElementById('imageEditorLoadTheme').click('click');
-    assert.match(alertCalls.find(call => call.title === 'Carregar tema para edição').html,
+    assert.match(alertCalls.find(call => call.title.includes('Carregar tema para edição')).html,
         /&lt;Tema &amp; teste&gt;/);
     const editRequests = apiRequests.filter(request =>
         request.endpoint === 'image-load.php' && request.options.body

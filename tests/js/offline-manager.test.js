@@ -568,7 +568,7 @@ test('opening the package manager uses the current viewport for SRTM downloads',
     };
     let displayedHtml = '';
     const sweetAlert = { close() {}, fire(config) {
-        if (config.title === 'Pacotes offline') {
+        if (config.title?.includes('Pacotes offline')) {
             displayedHtml = config.html;
             config.didOpen();
         }

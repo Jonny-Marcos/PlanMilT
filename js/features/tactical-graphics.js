@@ -823,7 +823,7 @@ window.PlanMilT.tacticalGraphics = Object.freeze({
             let boundaryCountInput;
 
             const selection = await sweetAlert.fire({
-                title: 'Adicionar gráfico tático',
+                title: '<i class="fas fa-shield-alt" aria-hidden="true"></i> Adicionar gráfico tático',
                 html: '<style>' + PICKER_STYLES + '</style>'
                     + '<div id="tacticalGraphicPicker" class="tactical-graphic-picker">'
                     + '<div class="tactical-graphic-browser">'
@@ -849,9 +849,10 @@ window.PlanMilT.tacticalGraphics = Object.freeze({
                     + '</div>'
                     + '</div>',
                 showCancelButton: true,
-                confirmButtonText: 'Continuar',
-                cancelButtonText: 'Cancelar',
-                customClass: { popup: 'tactical-graphic-modal' },
+                confirmButtonText: '<i class="fas fa-arrow-right" aria-hidden="true"></i> Continuar',
+                cancelButtonText: '<i class="fas fa-times" aria-hidden="true"></i> Cancelar',
+                reverseButtons: true,
+                customClass: { popup: 'tactical-graphic-modal planmilt-dialog' },
                 didOpen: () => {
                     const popup = sweetAlert.getPopup();
                     categorySelect = popup.querySelector('#tacticalGraphicCategory');
@@ -1098,7 +1099,7 @@ window.PlanMilT.tacticalGraphics = Object.freeze({
             const existingBoundary = normalizeBoundaryData(tacticalGraphic.boundary);
             const currentDesignation = tacticalGraphic.designation || '';
             const editor = await sweetAlert.fire({
-                title: tacticalGraphic.name === 'Boundary' ? 'Editar limite' : 'Editar gráfico tático',
+                title: `<i class="fas fa-pen" aria-hidden="true"></i> ${tacticalGraphic.name === 'Boundary' ? 'Editar limite' : 'Editar gráfico tático'}`,
                 html: '<style>' + PICKER_STYLES + '</style>'
                     + '<div id="tacticalGraphicPicker" class="tactical-graphic-picker">'
                     + '<div class="tactical-graphic-browser">'
@@ -1118,9 +1119,10 @@ window.PlanMilT.tacticalGraphics = Object.freeze({
                     + '</div>'
                     + '</div>',
                 showCancelButton: true,
-                confirmButtonText: 'Salvar',
-                cancelButtonText: 'Cancelar',
-                customClass: { popup: 'tactical-graphic-modal' },
+                confirmButtonText: '<i class="fas fa-save" aria-hidden="true"></i> Salvar',
+                cancelButtonText: '<i class="fas fa-times" aria-hidden="true"></i> Cancelar',
+                reverseButtons: true,
+                customClass: { popup: 'tactical-graphic-modal planmilt-dialog' },
                 preConfirm: () => {
                     const popup = sweetAlert.getPopup ? sweetAlert.getPopup() : document;
                     const nextDesignation = popup.querySelector('#tacticalGraphicDesignation')?.value.trim() || '';

@@ -61,11 +61,13 @@ window.PlanMilT.elevationFiles = Object.freeze({
         });
         if (!choice.isConfirmed) return false;
         const { value: formData } = await Swal.fire({
-            title: 'Upload de Arquivos de Elevação',
+            title: '<i class="fas fa-mountain" aria-hidden="true"></i> Enviar arquivos de elevação',
+            customClass: { popup: 'planmilt-dialog' },
             html: `<p>Selecione os arquivos correspondentes aos tiles faltantes.</p>${failed.map((tile, index) => `<label>${tile}: <input type="file" id="missing-hgt-${index}" accept=".hgt"></label><br>`).join('')}`,
             showCancelButton: true,
-            confirmButtonText: 'Enviar',
-            cancelButtonText: 'Cancelar',
+            confirmButtonText: '<i class="fas fa-upload" aria-hidden="true"></i> Enviar',
+            cancelButtonText: '<i class="fas fa-times" aria-hidden="true"></i> Cancelar',
+            reverseButtons: true,
             preConfirm: () => {
                 const data = new FormData();
                 for (const [index, tile] of failed.entries()) {

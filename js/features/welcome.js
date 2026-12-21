@@ -96,7 +96,8 @@ window.PlanMilT.welcome = (() => {
         const state = read();
         if (automatic && state.hidden) return;
         Swal.fire({
-            title: 'Bem-vindo ao PlanMilT',
+            title: '<i class="fas fa-map-marked-alt" aria-hidden="true"></i> Bem-vindo ao PlanMilT',
+            customClass: { popup: 'planmilt-dialog' },
             html: `<style>
                 #welcomePanel { text-align: left; }
                 #welcomeRecent { max-height: 32vh; overflow-y: auto; margin: 0 0 1em; }
@@ -115,8 +116,9 @@ window.PlanMilT.welcome = (() => {
                 <p id="welcomeStorageError" role="status"></p>
             </div>`,
             showCancelButton: true,
-            confirmButtonText: 'Começar',
-            cancelButtonText: 'Ajuda',
+            confirmButtonText: '<i class="fas fa-play" aria-hidden="true"></i> Começar',
+            cancelButtonText: '<i class="fas fa-circle-question" aria-hidden="true"></i> Ajuda',
+            reverseButtons: true,
             didOpen: () => {
                 document.getElementById('welcomeTip').textContent = tips[Math.floor(Math.random() * tips.length)];
                 const list = document.getElementById('welcomeRecent');

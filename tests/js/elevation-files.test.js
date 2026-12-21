@@ -27,7 +27,7 @@ test('offers upload only for files whose automatic download failed', async () =>
         fire(options) {
             alerts.push(options);
             if (options.title === 'Download de elevação indisponível') return Promise.resolve({ isConfirmed: true });
-            if (options.title === 'Upload de Arquivos de Elevação') return Promise.resolve({ value: { test: true } });
+            if (options.title?.includes('Enviar arquivos de elevação')) return Promise.resolve({ value: { test: true } });
         },
         close() {}
     };
@@ -43,7 +43,7 @@ test('offers upload only for files whose automatic download failed', async () =>
     try {
         assert.equal(await window.PlanMilT.elevationFiles.ensure(['S22W052.HGT', 'S22W053.HGT']), true);
     } finally { console.error = oldError; }
-    const form = alerts.find(value => value.title === 'Upload de Arquivos de Elevação');
+    const form = alerts.find(value => value.title?.includes('Enviar arquivos de elevação'));
     assert.match(form.html, /S22W053/);
     assert.doesNotMatch(form.html, /S22W052/);
     assert.equal(calls.at(-1), 'elevation-upload.php');

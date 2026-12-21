@@ -143,7 +143,7 @@ test('manual coverage form offers the three scenarios and validates supported fr
         assert.match(form.html, /value="180" selected>Média \(Padrão\).*180 radiais/);
         assert.match(form.html, /Alta \(Lenta\).*360 radiais/);
         assert.match(form.title, /<i class="fas fa-broadcast-tower" aria-hidden="true"><\/i>/);
-        assert.equal(form.customClass.popup, 'radio-planning-modal');
+        assert.equal(form.customClass.popup, 'radio-planning-modal planmilt-dialog');
         assert.equal(form.confirmButtonColor, '#435f88');
         assert.equal(form.cancelButtonColor, '#6c757d');
         assert.equal(form.reverseButtons, true);
@@ -425,7 +425,7 @@ test('radio planning exposes shared presets and reusable point-to-point analysis
                     options.didOpen();
                 }
                 if (options.title === 'Arquivos de Elevação Faltando') return Promise.resolve({ isConfirmed: true });
-                if (options.title === 'Upload de Arquivos de Elevação') return Promise.resolve({ value: {} });
+                if (options.title?.includes('Enviar arquivos de elevação')) return Promise.resolve({ value: {} });
                 return Promise.resolve({});
             },
             close() { finish(); }

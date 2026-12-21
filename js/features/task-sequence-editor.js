@@ -29,12 +29,14 @@ window.PlanMilT.taskSequenceEditor = Object.freeze({
                 async function startPlanning() {
                     // Pergunta ao usuário se deseja limpar a camada de planejamento
                     const { isConfirmed } = await Swal.fire({
-                        title: 'Limpar Camada de Planejamento',
+                        title: '<i class="fa fa-trash" aria-hidden="true"></i> Limpar camada de planejamento',
                         text: 'Deseja limpar a camada de planejamento antes de iniciar um novo planejamento?',
-                        icon: 'question',
+                        icon: 'warning',
                         showCancelButton: true,
                         confirmButtonText: 'Sim',
-                        cancelButtonText: 'Não'
+                        cancelButtonText: 'Não',
+                        confirmButtonColor: '#b42318',
+                        reverseButtons: true
                     });
 
                     if (isConfirmed) {
@@ -203,17 +205,17 @@ ${Object.entries(taskOptions).map(([value, text]) => `<option value="${value}" $
             </select>
 <div id="taskDescription" role="status" style="margin: 8px 0 14px; padding: 12px; border-left: 4px solid #435f88; background: #f3f6fa; color: #303846; font-size: 13px; line-height: 1.5;"></div>
 <div id="taskParameters" style="margin-top: 10px;"></div>
-<button id="addTaskButton" class="swal2-confirm swal2-styled" style="margin-top: 10px;"><i class="fa fa-plus"></i> Adicionar Tarefa</button>
-<button id="clearTasksButton" class="swal2-cancel swal2-styled" style="margin-top: 10px; margin-left: 10px;"><i class="fa fa-trash"></i> Limpar Tarefa(s)</button>
+<button id="addTaskButton" class="planmilt-action-primary" style="margin-top: 10px;"><i class="fa fa-plus" aria-hidden="true"></i> Adicionar tarefa</button>
+<button id="clearTasksButton" class="planmilt-action-destructive" style="margin-top: 10px; margin-left: 10px;"><i class="fa fa-trash" aria-hidden="true"></i> Limpar tarefa(s)</button>
 <hr>
 <h3>Sequência de Tarefas:</h3>
 <div id="taskSequenceList"></div>
 <hr>
 <div style="display: flex; justify-content: space-between; margin-top: 10px;">
-<button id="saveSequenceButton" class="swal2-confirm swal2-styled" style="flex: 1; margin-right: 10px;"><i class="fa fa-save"></i> Salvar Sequência</button>
-<button id="loadSequenceButton" class="swal2-confirm swal2-styled" style="flex: 1; margin-right: 10px;"><i class="fa fa-folder-open"></i> Carregar Sequência</button>
-<button id="executeSequenceButton" class="swal2-confirm swal2-styled" style="flex: 1;"><i class="fa fa-play"></i> Executar Sequência</button>
-<button id="deleteSequenceButton" class="swal2-confirm swal2-styled" style="flex: 1; margin-left: 10px;"><i class="fa fa-trash"></i> Deletar Sequência</button>
+<button id="saveSequenceButton" class="planmilt-action-primary" style="flex: 1; margin-right: 10px;"><i class="fa fa-save" aria-hidden="true"></i> Salvar sequência</button>
+<button id="loadSequenceButton" class="planmilt-action-neutral" style="flex: 1; margin-right: 10px;"><i class="fa fa-folder-open" aria-hidden="true"></i> Carregar sequência</button>
+<button id="executeSequenceButton" class="planmilt-action-primary" style="flex: 1;"><i class="fa fa-play" aria-hidden="true"></i> Executar sequência</button>
+<button id="deleteSequenceButton" class="planmilt-action-destructive" style="flex: 1; margin-left: 10px;"><i class="fa fa-trash" aria-hidden="true"></i> Excluir sequência</button>
 
             </div>
 
@@ -222,12 +224,13 @@ ${Object.entries(taskOptions).map(([value, text]) => `<option value="${value}" $
 
                     // Mostrar o modal
                     await Swal.fire({
-                        title: '<i class="fa fa-tasks"></i> Planejamento de Tarefas',
+                        title: '<i class="fa fa-tasks" aria-hidden="true"></i> Planejamento de tarefas',
                         html: modalContent,
-                        width: '80%', // Define a largura do modal para 80% da viewport
+                        customClass: { popup: 'planmilt-dialog planmilt-dialog-wide' },
                         showConfirmButton: false,
                         showCancelButton: true,
-                        cancelButtonText: '<i class="fa fa-times"></i> Cancelar',
+                        cancelButtonText: '<i class="fa fa-times" aria-hidden="true"></i> Cancelar',
+                        reverseButtons: true,
                         allowOutsideClick: false,
                         didOpen: async () => {
                             const popup = Swal.getPopup();
@@ -516,7 +519,7 @@ ${tasksUsingSourceLayer.has(taskName) ? '<br><strong>Sugestão de Planejamento:<
                                 const safeTaskName = escapeHtml(taskName);
 
                                 Swal.fire({
-                                    title: `<i class="fa fa-info-circle"></i> Detalhes da Tarefa`,
+                                    title: `<i class="fa fa-info-circle" aria-hidden="true"></i> Detalhes da Tarefa`,
                                     html: `
 <div style="text-align:left; line-height:1.5">
 <b>${index + 1}. ${safeTaskName}</b>
@@ -567,8 +570,10 @@ ${description ? `<p><strong>Para que serve:</strong> ${description.purpose}</p><
                                     text: 'Tem certeza de que deseja remover esta tarefa?',
                                     icon: 'warning',
                                     showCancelButton: true,
-                                    confirmButtonText: '<i class="fa fa-trash"></i> Remover',
-                                    cancelButtonText: '<i class="fa fa-times"></i> Cancelar'
+                                    confirmButtonText: '<i class="fa fa-trash" aria-hidden="true"></i> Remover',
+                                    cancelButtonText: '<i class="fa fa-times" aria-hidden="true"></i> Cancelar',
+                                    confirmButtonColor: '#b42318',
+                                    reverseButtons: true
                                 }).then((result) => {
                                     if (result.isConfirmed) {
                                         getTasks().splice(index, 1);
@@ -589,8 +594,10 @@ ${description ? `<p><strong>Para que serve:</strong> ${description.purpose}</p><
                                     text: 'Tem certeza de que deseja remover todas as tarefas atuais?',
                                     icon: 'warning',
                                     showCancelButton: true,
-                                    confirmButtonText: '<i class="fa fa-trash"></i> Limpar',
-                                    cancelButtonText: '<i class="fa fa-times"></i> Cancelar'
+                                    confirmButtonText: '<i class="fa fa-trash" aria-hidden="true"></i> Limpar',
+                                    cancelButtonText: '<i class="fa fa-times" aria-hidden="true"></i> Cancelar',
+                                    confirmButtonColor: '#b42318',
+                                    reverseButtons: true
                                 });
 
                                 if (result.isConfirmed) {

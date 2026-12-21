@@ -388,7 +388,7 @@ window.PlanMilT.radioPlanning = Object.freeze({
                         confirmButtonColor: '#435f88',
                         cancelButtonColor: '#6c757d',
                         reverseButtons: true,
-                        customClass: { popup: 'radio-planning-modal' },
+                        customClass: { popup: 'radio-planning-modal planmilt-dialog' },
                         didOpen: () => {
                             /**
                              * Atualiza a indicação de potência em watts a partir do valor em dBm.

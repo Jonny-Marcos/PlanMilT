@@ -264,7 +264,8 @@ window.PlanMilT.kmzExport = Object.freeze({
                 async function addBDGExLayerToKMZ(zip) {
                     // Utiliza SweetAlert2 para a escolha da qualidade
                     const { value: qualityOption } = await Swal.fire({
-                        title: 'Escolha a Qualidade da Imagem',
+                        title: '<i class="fas fa-image" aria-hidden="true"></i> Escolha a qualidade da imagem',
+                        customClass: { popup: 'planmilt-dialog planmilt-dialog-compact' },
                         text: 'Selecione a qualidade desejada para exportar as imagens.',
                         icon: 'question',
                         input: 'select',
@@ -275,8 +276,9 @@ window.PlanMilT.kmzExport = Object.freeze({
                         },
                         inputPlaceholder: 'Selecione uma qualidade',
                         showCancelButton: true,
-                        confirmButtonText: 'Confirmar',
-                        cancelButtonText: 'Cancelar'
+                        confirmButtonText: '<i class="fas fa-check" aria-hidden="true"></i> Confirmar',
+                        cancelButtonText: '<i class="fas fa-times" aria-hidden="true"></i> Cancelar',
+                        reverseButtons: true
                     });
 
                     // Define o número de divisões com base na escolha de qualidade

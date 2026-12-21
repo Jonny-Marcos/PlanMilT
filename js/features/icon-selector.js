@@ -319,7 +319,8 @@ window.PlanMilT.iconSelector = Object.freeze({
             let choice = null;
             const choose = value => { choice = value; dialog.close(); };
             const title = document.createElement('h3');
-            title.textContent = 'Selecionar ícone';
+            title.className = 'icon-picker-title';
+            title.innerHTML = '<i class="fas fa-icons" aria-hidden="true"></i> Selecionar ícone';
             const cancel = document.createElement('button');
             cancel.type = 'button';
             cancel.textContent = 'Cancelar';
@@ -434,7 +435,8 @@ window.PlanMilT.iconSelector = Object.freeze({
             async selectForMarker(sweetAlert) {
                 const current = icons[selectedIconKey] || null;
                 const result = await sweetAlert.fire({
-                    title: 'Adicionar ícone',
+                    title: '<i class="fas fa-map-marker-alt" aria-hidden="true"></i> Adicionar ícone',
+                    customClass: { popup: 'planmilt-dialog planmilt-dialog-compact' },
                     html: `<div id="markerIconChoice" style="text-align:left">
 ${current ? '<p>Ícone selecionado: <img id="markerIconPreview" alt="Ícone selecionado" style="width:48px;height:48px;object-fit:contain;vertical-align:middle"></p><label><input type="radio" name="markerIconAction" value="use" checked> Usar este ícone</label><br>' : ''}
 <label><input type="radio" name="markerIconAction" value="select" ${current ? '' : 'checked'}> Selecionar ícone</label><br>
@@ -443,6 +445,7 @@ ${current ? '<p>Ícone selecionado: <img id="markerIconPreview" alt="Ícone sele
                     showCancelButton: true,
                     confirmButtonText: 'Continuar',
                     cancelButtonText: 'Cancelar',
+                    reverseButtons: true,
                     didOpen: () => {
                         const image = sweetAlert.getPopup().querySelector('#markerIconPreview');
                         if (image && current) image.src = current.options.iconUrl;

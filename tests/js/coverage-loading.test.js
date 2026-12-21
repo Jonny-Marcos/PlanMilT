@@ -17,7 +17,7 @@ test('loading a saved plan asks for its name rather than a user account', async 
     };
     vm.runInNewContext(source, context);
     await click();
-    assert.equal(prompt.title, 'Nome do planejamento');
+    assert.equal(prompt.title, '<i class="fas fa-folder-open" aria-hidden="true"></i> Carregar planejamento');
     assert.equal(prompt.inputPlaceholder, 'Nome do planejamento');
     assert.match(prompt.inputValidator(''), /nome do planejamento/);
     assert.equal(prompt.inputValidator('plano-1'), undefined);

@@ -735,16 +735,17 @@ body>*:not(#mapPrintSheets){display:none!important}
                 date: localPreferences.getUi('printDate', '')
             } : {};
             const result = await Swal.fire({
-                title: 'Imprimir mapa',
-                customClass: { popup: 'map-print-modal' },
+                title: '<i class="fas fa-print" aria-hidden="true"></i> Imprimir mapa',
+                customClass: { popup: 'map-print-modal planmilt-dialog' },
                 html: buildDialogHtml({
                     currentScale: scaleForZoom(context.currentZoom, latitude),
                     orientation: size.x > size.y ? 'landscape' : 'portrait',
                     saved
                 }),
                 showCancelButton: true,
-                confirmButtonText: 'Imprimir',
-                cancelButtonText: 'Cancelar',
+                confirmButtonText: '<i class="fas fa-print" aria-hidden="true"></i> Imprimir',
+                cancelButtonText: '<i class="fas fa-times" aria-hidden="true"></i> Cancelar',
+                reverseButtons: true,
                 didOpen: () => {
                     const summary = doc.getElementById('mapPrintSummary');
                     const custom = doc.getElementById('mapPrintCustomScale');

@@ -143,7 +143,7 @@ test('catalog opens with recent layers and retains category recommendations', as
     let resolveModal;
     const Swal = {
         fire(settings) {
-            if (settings.title !== 'Adicionar camada') return Promise.resolve({});
+            if (!settings.title?.includes('Adicionar camada')) return Promise.resolve({});
             options = settings;
             settings.didOpen();
             return new Promise(resolve => { resolveModal = resolve; });

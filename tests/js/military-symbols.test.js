@@ -158,7 +158,7 @@ test('editor puts the preview above the controls and adapts its layout to the vi
     const fixture = setup();
     const pending = fixture.symbols.open();
     const html = fixture.active().html;
-    assert.equal(fixture.active().title, 'Criar ícone');
+    assert.match(fixture.active().title, /fa-plus.*Criar ícone/);
     assert.match(html, /Prévia do ícone/);
     assert.doesNotMatch(html, /calunga/i);
     assert.ok(html.indexOf('id="symbolPreview"') < html.indexOf('id="symbolSet"'));
@@ -455,7 +455,7 @@ test('editing changes the persisted icon while cancel leaves it untouched', asyn
     const layer = { feature: { properties: { militarySymbol: data, iconUrl: data.iconUrl } }, setIcon(icon) { this.icon = icon; } };
     const leaflet = { icon: options => ({ options }) };
     let pending = fixture.symbols.edit(layer, leaflet);
-    assert.equal(fixture.active().title, 'Editar ícone');
+    assert.match(fixture.active().title, /fa-pen.*Editar ícone/);
     fixture.active().finish({ isConfirmed: false });
     await pending;
     assert.equal(layer.icon, undefined);

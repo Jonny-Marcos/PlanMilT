@@ -143,12 +143,15 @@
                  */
                 function promptPlansAndUpdate() {
                     Swal.fire({
-                        title: 'Nome(s) de planejamento(s)',
+                        title: '<i class="fas fa-folder-open" aria-hidden="true"></i> Carregar planejamento(s)',
+                        customClass: { popup: 'planmilt-dialog planmilt-dialog-compact' },
                         input: 'text',
                         inputLabel: 'Insira o nome do planejamento. Para vários, separe os nomes com vírgula.',
                         inputPlaceholder: 'teste,teste2',
                         showCancelButton: true,
-                        confirmButtonText: 'Carregar Camada(s)',
+                        confirmButtonText: '<i class="fas fa-layer-group" aria-hidden="true"></i> Carregar camada(s)',
+                        cancelButtonText: '<i class="fas fa-times" aria-hidden="true"></i> Cancelar',
+                        reverseButtons: true,
                         preConfirm: (planNamesInput) => {
                             if (!planNamesInput) {
                                 Swal.showValidationMessage('Por favor, insira pelo menos um nome de planejamento válido.');
@@ -167,13 +170,15 @@
 
                             // Solicitar o intervalo de atualização
                             Swal.fire({
-                                title: 'Configurar Intervalo de Atualização',
+                                title: '<i class="fas fa-clock" aria-hidden="true"></i> Configurar intervalo de atualização',
+                                customClass: { popup: 'planmilt-dialog planmilt-dialog-compact' },
                                 input: 'number',
                                 inputLabel: 'Intervalo em segundos:',
                                 inputPlaceholder: 'Digite o número de segundos',
                                 showCancelButton: true,
-                                confirmButtonText: 'Iniciar',
-                                cancelButtonText: 'Cancelar',
+                                confirmButtonText: '<i class="fas fa-play" aria-hidden="true"></i> Iniciar',
+                                cancelButtonText: '<i class="fas fa-times" aria-hidden="true"></i> Cancelar',
+                                reverseButtons: true,
                                 preConfirm: (value) => {
                                     const seconds = parseInt(value, 10);
                                     if (isNaN(seconds) || seconds <= 0) {
@@ -271,7 +276,7 @@
                         });
 
                         Swal.fire({
-                            title: 'Adicionar camada',
+                            title: '<i class="fas fa-layer-group" aria-hidden="true"></i> Adicionar camada',
                             html: '<style>' + LAYER_CATALOG_STYLES + '</style>'
                                 + '<div id="layerCatalogPicker" class="layer-catalog-picker">'
                                 + '<div class="layer-catalog-filters">'
@@ -297,9 +302,10 @@
                                 + '<div id="layerCatalogSelection" class="layer-catalog-selection" role="status">Nenhuma camada selecionada</div>'
                                 + '</div>',
                             showCancelButton: true,
-                            confirmButtonText: 'Adicionar camadas',
-                            cancelButtonText: 'Cancelar',
-                            customClass: { popup: 'layer-catalog-modal' },
+                            confirmButtonText: '<i class="fas fa-layer-group" aria-hidden="true"></i> Adicionar camadas',
+                            cancelButtonText: '<i class="fas fa-times" aria-hidden="true"></i> Cancelar',
+                            reverseButtons: true,
+                            customClass: { popup: 'layer-catalog-modal planmilt-dialog' },
                             focusConfirm: false,
                             didOpen: () => {
                                 const popup = Swal.getPopup();
@@ -704,11 +710,16 @@
                     }
 
                     Swal.fire({
-                        title: 'Selecione a Camada para Remover',
+                        title: '<i class="fas fa-layer-group" aria-hidden="true"></i> Selecionar camada para remover',
                         input: 'select',
                         inputOptions: layerOptions,
                         inputPlaceholder: 'Selecione uma Camada',
                         showCancelButton: true,
+                        cancelButtonText: 'Cancelar',
+                        confirmButtonText: 'Remover camada',
+                        confirmButtonColor: '#b42318',
+                        reverseButtons: true,
+                        customClass: { popup: 'planmilt-dialog planmilt-dialog-compact' },
                     }).then((result) => {
                         if (result.isConfirmed) {
                             var selectedLayerName = result.value;

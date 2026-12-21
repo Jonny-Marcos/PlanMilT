@@ -166,7 +166,8 @@
 
             document.getElementById('shareLink').addEventListener('click', async function () {
                 const { value: formValues } = await Swal.fire({
-                    title: 'Compartilhar Camadas Ativas',
+                    title: '<i class="fas fa-share-alt" aria-hidden="true"></i> Compartilhar camadas ativas',
+                    customClass: { popup: 'planmilt-dialog' },
                     html:
                     `<label for="planNameInput">Insira os nomes dos planejamentos:</label>
 <input id="planNameInput" class="swal2-input" placeholder="Nome do planejamento" type="text">
@@ -176,7 +177,9 @@
 <button type="button" id="addPlanNameBtn" class="swal2-confirm swal2-styled">Adicionar planejamento</button>`,
                     focusConfirm: false,
                     showCancelButton: true,
-                    confirmButtonText: 'Gerar Link',
+                    confirmButtonText: '<i class="fas fa-link" aria-hidden="true"></i> Gerar link',
+                    cancelButtonText: '<i class="fas fa-times" aria-hidden="true"></i> Cancelar',
+                    reverseButtons: true,
                     didOpen: () => {
                         // Adiciona o nome informado ao pressionar Enter.
                         const planNameInput = document.getElementById('planNameInput');

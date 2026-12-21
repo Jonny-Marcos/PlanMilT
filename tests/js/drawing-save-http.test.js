@@ -115,7 +115,7 @@ test('drawing endpoints preserve compatibility and reject oversized requests', a
                 Swal: {
                     async fire(...args) {
                         alerts.push(args);
-                        if (args[0]?.title === 'Salvar planejamento') {
+                        if (args[0]?.title === '<i class="fas fa-save" aria-hidden="true"></i> Salvar planejamento') {
                             args[0].didOpen();
                             elements['swal-input-plan-name'].value = name;
                             elements['swal-input-senha'].value = 'senha';
@@ -140,6 +140,8 @@ test('drawing endpoints preserve compatibility and reject oversized requests', a
             assert.match(alerts.at(-1)[1], /salvo com sucesso/);
             await context.window.PlanMilT.drawingLoading.load(name);
             assert.equal(loaded.length, 1);
+            assert.equal(alerts.find(args => args[0]?.title?.includes('Como deseja carregar'))[0].customClass.popup,
+                'planmilt-dialog planmilt-dialog-compact');
             await context.window.PlanMilT.drawingLoading.load(oldName);
             assert.equal(loaded.length, 1);
             assert.deepEqual(requests.map(request => request.path), [

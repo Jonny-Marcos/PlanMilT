@@ -95,7 +95,7 @@ test('pending suggestions can be edited with the stored browser key', async () =
     f.records.push({ id: 8, title: 'Ideia', description: 'Texto', status: 'pending', admin_reply: '', created_at: '2026-01-01 10:00:00' });
     await f.suggestions.open();
     const article = f.elements.suggestionsList.children[0];
-    article.children.find(child => child.textContent === 'Editar').listeners.click();
+    article.children.find(child => child.innerHTML?.includes('Editar')).listeners.click();
     const dialog = f.dialogs.at(-1);
     assert.equal(f.elements.suggestionTitle.value, 'Ideia');
     f.elements.suggestionTitle.value = 'Ideia revista';

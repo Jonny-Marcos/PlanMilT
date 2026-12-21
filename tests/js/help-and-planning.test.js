@@ -93,7 +93,7 @@ test('welcome waits for shared resources and does not replace an active dialog',
     await fixture.handlers.DOMContentLoaded();
     assert.deepEqual(fixture.shown, [true]);
     fixture.handlers.helpButton();
-    assert.equal(fixture.alerts.at(-1).title, 'Ajuda do PlanMilT');
+    assert.equal(fixture.alerts.at(-1).title, '<i class="fas fa-circle-question" aria-hidden="true"></i> Ajuda do PlanMilT');
     assert.deepEqual(fixture.shown, [true]);
     assert.equal(fixture.elements.helpWelcomeShow.boundStatus, fixture.elements.helpStorageError);
     fixture.handlers.helpOpenWelcome();
@@ -170,7 +170,7 @@ test('successful planning suggestion saves enter recent list; failed ones do not
     const fixture = setup();
     fixture.handlers.savePlanningButton();
     await new Promise(resolve => setImmediate(resolve));
-    assert.equal(fixture.alerts[0].title, 'Nome do planejamento');
+    assert.equal(fixture.alerts[0].title, '<i class="fas fa-save" aria-hidden="true"></i> Salvar planejamento');
     assert.match(fixture.alerts[0].html, /placeholder="Nome do planejamento"/);
     const request = fixture.getRequest();
     assert.equal(request.data.plan_name, 'teste');

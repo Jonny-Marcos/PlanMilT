@@ -223,10 +223,13 @@
                 .map(image => `<option value="${escapeHtml(image.id)}">${escapeHtml(image.descricao)}</option>`)
                 .join('');
             const { value: imageId } = await showEditorAlert({
-                title: 'Carregar tema para edição',
+                title: '<i class="fas fa-images" aria-hidden="true"></i> Carregar tema para edição',
+                customClass: { popup: 'planmilt-dialog' },
                 html: `<select id="imageEditorThemeSelect" class="swal2-input">${options}</select>`,
                 showCancelButton: true,
-                confirmButtonText: 'Carregar',
+                confirmButtonText: '<i class="fas fa-folder-open" aria-hidden="true"></i> Carregar',
+                cancelButtonText: '<i class="fas fa-times" aria-hidden="true"></i> Cancelar',
+                reverseButtons: true,
                 preConfirm: () => document.getElementById('imageEditorThemeSelect').value
             });
             if (imageId) await loadThemeForEditing(imageId);
@@ -276,11 +279,14 @@
             }
 
             const { value: enteredPassword } = await showEditorAlert({
-                title: 'Senha necessária',
+                title: '<i class="fas fa-lock" aria-hidden="true"></i> Senha necessária',
+                customClass: { popup: 'planmilt-dialog planmilt-dialog-compact' },
                 input: 'password',
                 inputPlaceholder: 'Digite a senha do tema',
                 showCancelButton: true,
                 confirmButtonText: 'Carregar',
+                cancelButtonText: 'Cancelar',
+                reverseButtons: true,
                 preConfirm: value => {
                     if (!value) {
                         Swal.showValidationMessage('A senha não pode estar vazia.');
@@ -631,7 +637,8 @@
 
         const editingTheme = state.editingTheme;
         const { value: formValues } = await showEditorAlert({
-            title: editingTheme ? 'Atualizar tema' : 'Salvar Imagem',
+            title: `<i class="fas fa-save" aria-hidden="true"></i> ${editingTheme ? 'Atualizar tema' : 'Salvar imagem'}`,
+            customClass: { popup: 'planmilt-dialog' },
             html: '<label for="descricao">Título do Calco:</label>' +
                 `<input id="swal-input1" class="swal2-input" placeholder="Digite o título" value="${escapeHtml(editingTheme?.description || '')}">` +
                 `<label for="swal-input2">${editingTheme ? 'Nova senha (opcional):' : 'Senha (opcional):'}</label>` +
@@ -639,7 +646,9 @@
                 `<label><input type="checkbox" id="swal-input3" ${editingTheme?.isShared ? 'checked' : ''}> Compartilhar sem senha</label>`,
             focusConfirm: false,
             showCancelButton: true,
-            confirmButtonText: 'Salvar',
+            confirmButtonText: '<i class="fas fa-save" aria-hidden="true"></i> Salvar',
+            cancelButtonText: '<i class="fas fa-times" aria-hidden="true"></i> Cancelar',
+            reverseButtons: true,
             preConfirm: () => {
                 const descricao = document.getElementById('swal-input1').value;
                 const senha = document.getElementById('swal-input2').value;

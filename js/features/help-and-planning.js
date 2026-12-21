@@ -7,8 +7,8 @@
                  */
                 function showButtonGuide() {
                     Swal.fire({
-                        title: 'Ajuda do PlanMilT',
-                        customClass: { popup: 'planmilt-help-modal' },
+                        title: '<i class="fas fa-circle-question" aria-hidden="true"></i> Ajuda do PlanMilT',
+                        customClass: { popup: 'planmilt-help-modal planmilt-dialog' },
                         html: `<style>
 .swal2-popup.planmilt-help-modal { width:min(820px,calc(100vw - 28px))!important; padding:20px!important; }
 #planmiltHelp { text-align:left; font:14px/1.5 sans-serif; color:#27364a; }
@@ -95,7 +95,8 @@
                 document.getElementById('savePlanningButton').addEventListener('click', function() {
                     // Utiliza o SweetAlert2 para identificar o planejamento e validar a senha.
                     Swal.fire({
-                        title: 'Nome do planejamento',
+                        title: '<i class="fas fa-save" aria-hidden="true"></i> Salvar planejamento',
+                        customClass: { popup: 'planmilt-dialog' },
                         html: `
 <input type="text" id="swal-input-plan-name" class="swal2-input" placeholder="Nome do planejamento">
 <input type="password" id="swal-input-senha" class="swal2-input" placeholder="Senha">

@@ -1905,6 +1905,17 @@
     padding: 5px;
 }
 
+.icon-picker-dialog .icon-picker-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #263238;
+}
+
+.icon-picker-dialog .icon-picker-title i {
+    color: #435f88;
+}
+
 .task-icon-picker {
     display: flex;
     align-items: center;
@@ -1917,4 +1928,208 @@
     width: 32px;
     height: 32px;
     object-fit: contain;
+}
+
+:root {
+    --planmilt-action-primary: #435f88;
+    --planmilt-action-primary-hover: #344c6d;
+    --planmilt-action-neutral: #6c757d;
+    --planmilt-action-neutral-hover: #5a6268;
+    --planmilt-action-destructive: #b42318;
+    --planmilt-text: #263238;
+    --planmilt-border: #c5cad2;
+}
+
+.swal2-popup .swal2-title > i[class*="fa-"] {
+    margin-right: 8px;
+    color: var(--planmilt-action-primary);
+}
+
+.swal2-popup .swal2-actions {
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.swal2-popup .swal2-actions .swal2-confirm,
+.swal2-popup .swal2-actions .swal2-cancel {
+    min-height: 40px;
+    border-radius: 6px;
+    font-weight: 600;
+}
+
+.swal2-popup .swal2-actions .swal2-confirm {
+    background-color: var(--planmilt-action-primary);
+    color: #fff;
+}
+
+.swal2-popup .swal2-actions .swal2-confirm:hover {
+    background-color: var(--planmilt-action-primary-hover);
+}
+
+.swal2-popup .swal2-actions .swal2-cancel {
+    background-color: var(--planmilt-action-neutral);
+    color: #fff;
+}
+
+.swal2-popup .swal2-actions .swal2-cancel:hover {
+    background-color: var(--planmilt-action-neutral-hover);
+}
+
+.swal2-popup .swal2-actions .swal2-confirm:focus-visible,
+.swal2-popup .swal2-actions .swal2-cancel:focus-visible {
+    outline: 3px solid var(--planmilt-action-primary);
+    outline-offset: 2px;
+}
+
+.swal2-popup.planmilt-dialog {
+    box-sizing: border-box;
+    width: min(720px, calc(100vw - 32px)) !important;
+    padding: 20px !important;
+    border-radius: 10px;
+}
+
+.swal2-popup.planmilt-dialog.planmilt-dialog-wide {
+    width: min(1040px, calc(100vw - 32px)) !important;
+}
+
+.swal2-popup.planmilt-dialog.planmilt-dialog-compact {
+    width: min(520px, calc(100vw - 32px)) !important;
+}
+
+.swal2-popup.planmilt-dialog .swal2-title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    color: var(--planmilt-text);
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.swal2-popup.planmilt-dialog .swal2-title > i[class*="fa-"] {
+    margin-right: 0;
+}
+
+.swal2-popup.planmilt-dialog .swal2-html-container {
+    color: var(--planmilt-text);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.swal2-popup.planmilt-dialog .swal2-html-container > label,
+.swal2-popup.planmilt-dialog .swal2-html-container .planmilt-field-label {
+    display: block;
+    margin: 10px 0 5px;
+    color: #34404a;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: left;
+}
+
+.swal2-popup.planmilt-dialog input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.swal2-popup.planmilt-dialog select,
+.swal2-popup.planmilt-dialog textarea {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 5px 0;
+    border: 1px solid var(--planmilt-border);
+    border-radius: 6px;
+    color: var(--planmilt-text);
+    font: inherit;
+}
+
+.swal2-popup.planmilt-dialog .swal2-html-container .swal2-input {
+    width: 100% !important;
+    margin: 5px 0 !important;
+}
+
+.swal2-popup.planmilt-dialog input[type="file"] {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 5px 0;
+}
+
+.swal2-popup.planmilt-dialog input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.swal2-popup.planmilt-dialog select {
+    height: 40px;
+    padding: 7px 9px;
+}
+
+.swal2-popup.planmilt-dialog textarea {
+    min-height: 100px;
+    padding: 8px 9px;
+}
+
+.swal2-popup.planmilt-dialog input:focus-visible,
+.swal2-popup.planmilt-dialog select:focus-visible,
+.swal2-popup.planmilt-dialog textarea:focus-visible,
+.swal2-popup.planmilt-dialog button:focus-visible {
+    outline: 2px solid var(--planmilt-action-primary);
+    outline-offset: 2px;
+}
+
+.swal2-popup.planmilt-dialog input[type="checkbox"],
+.swal2-popup.planmilt-dialog input[type="radio"] {
+    accent-color: var(--planmilt-action-primary);
+}
+
+.swal2-popup.planmilt-dialog .swal2-html-container .planmilt-action-primary,
+.swal2-popup.planmilt-dialog .swal2-html-container .planmilt-action-neutral,
+.swal2-popup.planmilt-dialog .swal2-html-container .planmilt-action-destructive {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.swal2-popup.planmilt-dialog .swal2-html-container .planmilt-action-primary {
+    background: var(--planmilt-action-primary);
+    color: #fff;
+}
+
+.swal2-popup.planmilt-dialog .swal2-html-container .planmilt-action-neutral {
+    border-color: var(--planmilt-border);
+    background: #f3f5f7;
+    color: #34404a;
+}
+
+.swal2-popup.planmilt-dialog .swal2-html-container .planmilt-action-destructive {
+    background: var(--planmilt-action-destructive);
+    color: #fff;
+}
+
+.swal2-popup.planmilt-dialog .swal2-html-container .planmilt-action-primary:hover {
+    background: var(--planmilt-action-primary-hover);
+}
+
+.swal2-popup.planmilt-dialog .swal2-html-container .planmilt-action-neutral:hover {
+    background: #e8ebef;
+}
+
+.swal2-popup.planmilt-dialog .swal2-html-container .planmilt-action-destructive:hover {
+    background: #912018;
+}
+
+@media (max-width: 560px) {
+    .swal2-popup.planmilt-dialog {
+        padding: 14px !important;
+    }
+
+    .swal2-popup.planmilt-dialog .swal2-title {
+        font-size: 18px;
+    }
+
+    .swal2-popup.planmilt-dialog .swal2-actions .swal2-confirm,
+    .swal2-popup.planmilt-dialog .swal2-actions .swal2-cancel {
+        flex: 1 1 100%;
+        max-width: none;
+    }
 }

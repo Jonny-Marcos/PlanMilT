@@ -158,11 +158,11 @@ window.PlanMilT.weatherForecast = (() => {
                 const longitude = ((center.lng + 180) % 360 + 360) % 360 - 180;
                 const controller = new AbortController();
                 await sweetAlert.fire({
-                    title: 'Previsão do tempo',
+                    title: '<i class="fas fa-cloud-sun" aria-hidden="true"></i> Previsão do tempo',
                     text: 'Consultando a previsão para o centro do mapa...',
                     showCloseButton: true,
                     showConfirmButton: false,
-                    customClass: { popup: 'weather-forecast-popup' },
+                    customClass: { popup: 'weather-forecast-popup planmilt-dialog' },
                     willClose: () => controller.abort(),
                     didOpen: async () => {
                         if (controller.signal.aborted) return;

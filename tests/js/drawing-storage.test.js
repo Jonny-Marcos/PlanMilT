@@ -5,6 +5,7 @@ const test = require('node:test');
 const vm = require('node:vm');
 
 const source = fs.readFileSync(path.join(__dirname, '../../js/features/drawing-storage.js'), 'utf8');
+const saveDialogTitle = '<i class="fas fa-save" aria-hidden="true"></i> Salvar planejamento';
 
 function emitter() {
     const listeners = new Map();
@@ -99,7 +100,7 @@ function setup() {
             async fire(...args) {
                 alerts.push(args);
                 const options = args[0];
-                if (options?.title === 'Salvar planejamento') {
+                if (options?.title === saveDialogTitle) {
                     if (cancelCredentials) return { isConfirmed: false };
                     options.didOpen();
                     if (planName !== undefined) nodes['swal-input-plan-name'].value = planName;
@@ -153,7 +154,7 @@ test('manual save offers automatic saving once per page and preserves the HTTP c
     assert.deepEqual(h.recent, ['teste']);
     assert.equal(h.alerts.at(-1)[1], 'Planejamento salvo com sucesso!');
     await h.click();
-    assert.doesNotMatch(h.alerts.filter(args => args[0]?.title === 'Salvar planejamento')[1][0].html, /drawingAutoSaveChoice/);
+    assert.doesNotMatch(h.alerts.filter(args => args[0]?.title === saveDialogTitle)[1][0].html, /drawingAutoSaveChoice/);
     assert.equal(h.timers.size, 0);
 });
 
@@ -165,7 +166,7 @@ test('cancelled credentials do not consume the first choice', async () => {
     assert.equal(h.timers.size, 0);
     h.cancelCredentials(false);
     await h.click();
-    assert.match(h.alerts.filter(args => args[0]?.title === 'Salvar planejamento')[1][0].html, /drawingAutoSaveChoice/);
+    assert.match(h.alerts.filter(args => args[0]?.title === saveDialogTitle)[1][0].html, /drawingAutoSaveChoice/);
 });
 
 test('stored legacy plan names are reused and migrated to the current session key', async () => {
@@ -182,7 +183,7 @@ test('save dialog presents labelled credentials, an optional explanation and cle
     const h = setup();
     await h.click();
     const dialog = h.alerts[0][0];
-    assert.equal(dialog.customClass.popup, 'drawing-save-modal');
+    assert.equal(dialog.customClass.popup, 'drawing-save-modal planmilt-dialog');
     assert.match(dialog.html, /<style>[\s\S]*drawing-save-modal/);
     assert.match(dialog.html, /<label[^>]*for="swal-input-plan-name"[^>]*>Nome do planejamento/);
     assert.match(dialog.html, /Informe o nome e a senha do planejamento/);
@@ -192,8 +193,8 @@ test('save dialog presents labelled credentials, an optional explanation and cle
     assert.match(dialog.html, /15 segundos/);
     assert.match(dialog.html, /outra aba ou dispositivo podem ser sobrescritas/);
     assert.equal(dialog.showCancelButton, true);
-    assert.equal(dialog.confirmButtonText, 'Salvar');
-    assert.equal(dialog.cancelButtonText, 'Cancelar');
+    assert.equal(dialog.confirmButtonText, '<i class="fas fa-save" aria-hidden="true"></i> Salvar');
+    assert.equal(dialog.cancelButtonText, '<i class="fas fa-times" aria-hidden="true"></i> Cancelar');
     h.nodes['swal-input-senha'].value = '';
     assert.equal(dialog.preConfirm(), false);
     assert.match(h.validationMessages[0], /Nome do planejamento e senha são necessários/);
@@ -353,7 +354,7 @@ test('loading a different planning pauses until the next successful manual save'
     assert.match(h.notices[0].textContent, /pausado/);
     await h.click();
     assert.equal(h.timers.size, 1);
-    assert.doesNotMatch(h.alerts.filter(args => args[0]?.title === 'Salvar planejamento')[1][0].html, /drawingAutoSaveChoice/);
+    assert.doesNotMatch(h.alerts.filter(args => args[0]?.title === saveDialogTitle)[1][0].html, /drawingAutoSaveChoice/);
 });
 
 test('manual and automatic errors are surfaced and do not leave automatic saving active', async () => {

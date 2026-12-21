@@ -130,7 +130,9 @@ function createHarness({
         },
         classList: {
             add(name) {
-                this[name] = true;
+                name.split(/\s+/).forEach(className => {
+                    this[className] = true;
+                });
             }
         }
     };
@@ -593,7 +595,7 @@ test('converts an already visible freehand line into an editable boundary withou
     };
 
     assert.equal(await harness.integration.convertLineToBoundary(line), true);
-    assert.equal(harness.alerts[0].title, 'Editar limite');
+    assert.match(harness.alerts[0].title, /fa-pen.*Editar limite/);
     assert.match(harness.alerts[0].html, /tacticalGraphicBoundaryCount/);
     assert.equal(harness.layers[0], line);
     assert.deepEqual(harness.recordedGraphics, ['Boundary']);

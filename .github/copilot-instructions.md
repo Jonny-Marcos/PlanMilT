@@ -132,6 +132,10 @@ As implementações estão organizadas em `php/`; regras de rewrite preservam as
 
 Trate esta seção como referência inicial. Confirme o estado real dos arquivos e chamadas antes de cada alteração.
 
+## Padrão visual compartilhado de diálogos (SweetAlert2)
+
+Diálogos interativos da aplicação usam `planmilt-dialog` em `customClass.popup` e, quando adequado, `planmilt-dialog-compact` ou `planmilt-dialog-wide`. Os tokens e estilos em `css/app.css` definem azul para ação principal, cinza para cancelar/neutro e vermelho somente para ações destrutivas; títulos de telas interativas incluem ícone Font Awesome com `aria-hidden="true"`. Confirmações simples e notificações continuam compactas, sem ícones decorativos obrigatórios. Layouts com CSS próprio preservam suas classes e regras; o padrão compartilhado não substitui esses estilos.
+
 ## Padrão de UX para seletores em modal (SweetAlert2)
 
 O acesso ao seletor de gráficos táticos é um controle Leaflet (`tactical-graphics.js` → `createControl`, ícone `fa-shield-alt`, título "Simbologia militar") posicionado em `topleft` logo abaixo do desenho à mão livre; `map-tools.js` o mostra/oculta junto com os demais controles. Não existe mais botão "Gráfico tático" na toolbar.

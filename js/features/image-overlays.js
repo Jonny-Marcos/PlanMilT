@@ -25,7 +25,8 @@
 
                         // Mantém o editor no aplicativo principal, sem abrir outra página.
                         const { value: imageId } = await Swal.fire({
-                            title: 'Carregar Imagem',
+                            title: '<i class="fas fa-image" aria-hidden="true"></i> Carregar imagem',
+                            customClass: { popup: 'planmilt-dialog' },
                             html: `
 <select id="swal-input1" class="swal2-input">${options}</select>
 <br><br>
@@ -33,7 +34,9 @@
 `,
                             focusConfirm: false,
                             showCancelButton: true,
-                            confirmButtonText: 'Carregar',
+                            confirmButtonText: '<i class="fas fa-image" aria-hidden="true"></i> Carregar',
+                            cancelButtonText: '<i class="fas fa-times" aria-hidden="true"></i> Cancelar',
+                            reverseButtons: true,
                             didOpen: () => {
                                 document.getElementById('openImageEditor').addEventListener('click', () => {
                                     Swal.close();
@@ -93,11 +96,14 @@
                         if (data.error === 'Senha incorreta ou não fornecida.') {
                             // Solicita a senha
                             const { value: senhaInput } = await Swal.fire({
-                                title: 'Senha necessária',
+                                title: '<i class="fas fa-lock" aria-hidden="true"></i> Senha necessária',
+                                customClass: { popup: 'planmilt-dialog planmilt-dialog-compact' },
                                 input: 'password',
                                 inputPlaceholder: 'Digite a senha',
                                 showCancelButton: true,
                                 confirmButtonText: 'Carregar',
+                                cancelButtonText: 'Cancelar',
+                                reverseButtons: true,
                                 preConfirm: (value) => {
                                     if (!value) {
                                         Swal.showValidationMessage('A senha não pode estar vazia!');

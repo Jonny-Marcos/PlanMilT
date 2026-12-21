@@ -48,14 +48,18 @@ window.PlanMilT.taskSequenceStorage = Object.freeze({
 
                         // Passo 2: Selecionar a sequência a deletar
                         const { value: selectedSequence } = await Swal.fire({
-                            title: 'Deletar Sequência',
+                            title: '<i class="fas fa-list-check" aria-hidden="true"></i> Selecionar sequência para exclusão',
+                            customClass: { popup: 'planmilt-dialog planmilt-dialog-compact' },
                             input: 'select',
                             inputOptions: sequences.reduce((options, name) => {
                                 options[name] = name;
                                 return options;
                             }, {}),
                             inputPlaceholder: 'Selecione uma sequência',
+                            confirmButtonText: 'Continuar',
                             showCancelButton: true,
+                            cancelButtonText: 'Cancelar',
+                            reverseButtons: true,
                             inputValidator: (value) => {
                                 if (!value) {
                                     return 'Por favor, selecione uma sequência para deletar.';
@@ -70,11 +74,14 @@ window.PlanMilT.taskSequenceStorage = Object.freeze({
 
                         // Passo 3: Solicitar a senha para deletar
                         const { value: deletePassword } = await Swal.fire({
-                            title: 'Senha',
+                            title: '<i class="fas fa-lock" aria-hidden="true"></i> Senha',
+                            customClass: { popup: 'planmilt-dialog planmilt-dialog-compact' },
                             input: 'password',
                             inputLabel: 'Digite a senha para deletar a sequência',
                             inputPlaceholder: 'Senha',
                             showCancelButton: true,
+                            cancelButtonText: 'Cancelar',
+                            reverseButtons: true,
                             inputValidator: (value) => {
                                 if (!value) {
                                     return 'Por favor, insira a senha.';
@@ -89,12 +96,14 @@ window.PlanMilT.taskSequenceStorage = Object.freeze({
 
                         // Passo 4: Confirmar a deleção
                         const { isConfirmed } = await Swal.fire({
-                            title: 'Confirmar Deleção',
+                            title: '<i class="fas fa-trash" aria-hidden="true"></i> Confirmar exclusão',
                             text: `Tem certeza de que deseja deletar a sequência "${selectedSequence}"? Esta ação não pode ser desfeita.`,
                             icon: 'warning',
                             showCancelButton: true,
                             confirmButtonText: 'Sim, deletar',
-                            cancelButtonText: 'Cancelar'
+                            cancelButtonText: 'Cancelar',
+                            confirmButtonColor: '#b42318',
+                            reverseButtons: true
                         });
 
                         if (!isConfirmed) {
@@ -140,11 +149,14 @@ window.PlanMilT.taskSequenceStorage = Object.freeze({
                 async function saveTaskSequence() {
                     // Passo 1: Solicitar Nome da Sequência
                     const { value: sequenceName } = await Swal.fire({
-                        title: 'Salvar Sequência',
+                        title: '<i class="fas fa-save" aria-hidden="true"></i> Salvar sequência',
+                        customClass: { popup: 'planmilt-dialog planmilt-dialog-compact' },
                         input: 'text',
                         inputLabel: 'Nome da Sequência',
                         inputPlaceholder: 'Digite o nome da sequência',
                         showCancelButton: true,
+                        cancelButtonText: 'Cancelar',
+                        reverseButtons: true,
                         inputValidator: (value) => {
                             if (!value) {
                                 return 'Por favor, insira um nome para a sequência.';
@@ -159,11 +171,14 @@ window.PlanMilT.taskSequenceStorage = Object.freeze({
 
                     // Passo 2: Solicitar Senha
                     const { value: password } = await Swal.fire({
-                        title: 'Senha',
+                        title: '<i class="fas fa-lock" aria-hidden="true"></i> Senha',
+                        customClass: { popup: 'planmilt-dialog planmilt-dialog-compact' },
                         input: 'password',
                         inputLabel: 'Digite a senha para salvar a sequência',
                         inputPlaceholder: 'Senha',
                         showCancelButton: true,
+                        cancelButtonText: 'Cancelar',
+                        reverseButtons: true,
                         inputValidator: (value) => {
                             if (!value) {
                                 return 'Por favor, insira a senha.';
@@ -178,7 +193,8 @@ window.PlanMilT.taskSequenceStorage = Object.freeze({
 
                     // Passo 2.5: Solicitar Descrição da Sequência
                     const { value: description } = await Swal.fire({
-                        title: 'Descrição da Sequência',
+                        title: '<i class="fas fa-align-left" aria-hidden="true"></i> Descrição da sequência',
+                        customClass: { popup: 'planmilt-dialog planmilt-dialog-compact' },
                         input: 'textarea',
                         inputLabel: 'Descrição',
                         inputPlaceholder: 'Digite uma descrição para o seu planejamento (até um parágrafo)...',
@@ -186,6 +202,8 @@ window.PlanMilT.taskSequenceStorage = Object.freeze({
                             'aria-label': 'Digite uma descrição para o seu planejamento'
                         },
                         showCancelButton: true,
+                        cancelButtonText: 'Cancelar',
+                        reverseButtons: true,
                         inputValidator: (value) => {
                             if (!value) {
                                 return 'Por favor, insira uma descrição para a sequência.';
@@ -272,14 +290,17 @@ window.PlanMilT.taskSequenceStorage = Object.freeze({
                             }
 
                             const { value: selectedSequence } = await Swal.fire({
-                                title: 'Carregar Sequência',
+                                title: '<i class="fas fa-folder-open" aria-hidden="true"></i> Carregar sequência',
+                                customClass: { popup: 'planmilt-dialog planmilt-dialog-compact' },
                                 input: 'select',
                                 inputOptions: sequences.reduce((options, name) => {
                                     options[name] = name;
                                     return options;
                                 }, {}),
                                 inputPlaceholder: 'Selecione uma sequência',
-                                showCancelButton: true
+                                showCancelButton: true,
+                                cancelButtonText: 'Cancelar',
+                                reverseButtons: true
                             });
 
                             if (selectedSequence) {
