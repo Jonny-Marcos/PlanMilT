@@ -7,12 +7,102 @@ use InvalidArgumentException;
 use RuntimeException;
 
 /**
- * Lê uma grade de elevação limitada dos tiles HGT locais.
+ * Amostra pontos e grades de elevação nos tiles HGT locais.
  */
 final class SrtmTerrainGrid
 {
     private const MAX_GRID_SIZE = 65;
     private const MAX_SPAN_DEGREES = 5.0;
+
+    /**
+     * Amostra pontos agrupados por tile, lendo cada arquivo HGT uma única vez.
+     *
+     * @param string $directory Diretório que contém tiles SRTM HGT.
+     * @param array $points Pontos com latitude e longitude.
+     * @return array{results:array,missingTiles:string[]} Elevações e tiles ausentes.
+     */
+    public function samplePoints(string $directory, array $points): array
+    {
+        if (!is_dir($directory)) {
+            throw new RuntimeException('Os tiles locais de elevação não estão disponíveis.');
+        }
+
+        if (!array_is_list($points)) {
+            $points = array_values($points);
+        }
+
+        $pointsByTile = [];
+        $missingTiles = [];
+        $results = [];
+        $pointIndex = 0;
+
+        foreach ($points as $point) {
+            if (!is_array($point) || !isset($point['latitude'], $point['longitude'])) {
+                $results[$pointIndex] = [
+                    'latitude' => is_array($point) && isset($point['latitude']) ? $point['latitude'] : null,
+                    'longitude' => is_array($point) && isset($point['longitude']) ? $point['longitude'] : null,
+                    'elevation' => 'N/A',
+                ];
+                $pointIndex++;
+                continue;
+            }
+
+            $latitude = (float) $point['latitude'];
+            $longitude = (float) $point['longitude'];
+            $tileName = self::tileName($latitude, $longitude);
+            $pointsByTile[$tileName][] = $pointIndex;
+            $pointIndex++;
+        }
+
+        foreach ($pointsByTile as $tileName => $pointIndexes) {
+            $path = $directory . DIRECTORY_SEPARATOR . $tileName;
+            if (!is_file($path)) {
+                $missingTiles[$tileName] = true;
+                continue;
+            }
+
+            $tileData = file_get_contents($path);
+            $fileSize = $tileData === false ? false : strlen($tileData);
+            $size = $fileSize === 1201 * 1201 * 2
+                ? 1201
+                : ($fileSize === 3601 * 3601 * 2 ? 3601 : null);
+
+            foreach ($pointIndexes as $index) {
+                $point = $points[$index];
+                $latitude = (float) $point['latitude'];
+                $longitude = (float) $point['longitude'];
+                $elevation = 'N/A';
+                if ($size !== null && $tileData !== false) {
+                    $tileLatitude = (int) floor($latitude);
+                    $tileLongitude = (int) floor($longitude);
+                    $delta = 1 / ($size - 1);
+                    $row = min(
+                        $size - 1,
+                        max(0, (int) floor((1 - ($latitude - $tileLatitude)) / $delta))
+                    );
+                    $column = min(
+                        $size - 1,
+                        max(0, (int) floor(($longitude - $tileLongitude) / $delta))
+                    );
+                    $offset = ($row * $size + $column) * 2;
+                    $sample = ord($tileData[$offset]) * 256 + ord($tileData[$offset + 1]);
+                    $elevation = $sample >= 0x8000 ? $sample - 0x10000 : $sample;
+                }
+
+                $results[$index] = [
+                    'latitude' => $latitude,
+                    'longitude' => $longitude,
+                    'elevation' => $elevation,
+                ];
+            }
+        }
+
+        ksort($results, SORT_NUMERIC);
+        return [
+            'results' => array_values($results),
+            'missingTiles' => array_keys($missingTiles),
+        ];
+    }
 
     /**
      * Cria uma grade geográfica e informa tiles ausentes sem interromper os demais pontos.

@@ -5,6 +5,9 @@
  * Lê os tiles SRTM locais e mantém a resposta legada com latitude, longitude e elevação.
  */
 require_once dirname(__DIR__) . '/bootstrap.php';
+require_once dirname(__DIR__) . '/src/Infrastructure/Elevation/SrtmTerrainGrid.php';
+
+use PlanMilT\Infrastructure\Elevation\SrtmTerrainGrid;
 
 // elevation-profile.php
 
@@ -27,97 +30,6 @@ function haversine($lat1, $lon1, $lat2, $lon2) {
     return $distance;
 }
 
-// Função para obter o nome do tile SRTM correspondente a uma latitude e longitude
-function getSRTMTile($lat, $lon) {
-    $latDegree = floor($lat);
-    $lonDegree = floor($lon);
-
-    $latPrefix = ($latDegree >= 0) ? 'N' : 'S';
-    $lonPrefix = ($lonDegree >= 0) ? 'E' : 'W';
-
-    $latDegreeAbs = abs($latDegree);
-    $lonDegreeAbs = abs($lonDegree);
-
-    // Formatação correta para garantir dois dígitos para latitude e três para longitude
-    $tileName = sprintf("%s%02d%s%03d.HGT",
-        $latPrefix, $latDegreeAbs,
-        $lonPrefix, $lonDegreeAbs
-    );
-
-    return $tileName;
-}
-
-// Função para obter a elevação de um ponto a partir de um tile SRTM
-function getElevationFromTile($tilePath, $lat, $lon) {
-    if (!file_exists($tilePath)) {
-        return null;
-    }
-
-    // Abrir o arquivo .HGT em modo binário
-    $handle = fopen($tilePath, "rb");
-    if ($handle === false) {
-        return null;
-    }
-
-    $bytes = filesize($tilePath);
-    if ($bytes === 1201 * 1201 * 2) {
-        $size = 1201;
-    } elseif ($bytes === 3601 * 3601 * 2) {
-        $size = 3601;
-    } else {
-        fclose($handle);
-        return null;
-    }
-    $delta = 1 / ($size - 1);
-
-    // Obter o nome do tile a partir do caminho completo
-    $tileName = basename($tilePath);
-
-    // Extrair os prefixos de latitude e longitude do nome do tile
-    $latPrefix = $tileName[0];
-    $lonPrefix = $tileName[3];
-
-    // Calcular a latitude e longitude mínimas do tile
-    $minLat = ($latPrefix === 'N') ? intval(substr($tileName, 1, 2)) : -intval(substr($tileName, 1, 2));
-    $minLon = ($lonPrefix === 'E') ? intval(substr($tileName, 4, 3)) : -intval(substr($tileName, 4, 3));
-
-    // Calcular a posição relativa dentro do tile
-    $relativeLat = $lat - $minLat;
-    $relativeLon = $lon - $minLon;
-
-    // Verificar se o ponto está dentro dos limites do tile
-    if ($relativeLat < 0 || $relativeLat > 1 || $relativeLon < 0 || $relativeLon > 1) {
-        fclose($handle);
-        return null;
-    }
-
-    $row = floor((1 - $relativeLat) / $delta);
-    $col = floor($relativeLon / $delta);
-
-    // Garantir que a linha e coluna estão dentro dos limites
-    if ($row < 0) $row = 0;
-    if ($row >= $size) $row = $size - 1;
-    if ($col < 0) $col = 0;
-    if ($col >= $size) $col = $size - 1;
-
-    // Cada ponto é representado por 2 bytes (big endian)
-    $offset = ($row * $size + $col) * 2;
-    fseek($handle, $offset);
-    $data = fread($handle, 2);
-    fclose($handle);
-
-    if (strlen($data) < 2) {
-        return null;
-    }
-
-    $elevation = unpack("n", $data)[1];
-    if ($elevation >= 32768) {
-        $elevation -= 65536;
-    }
-
-    return $elevation;
-}
-
 // Processa a requisição POST
 $rawData = file_get_contents("php://input");
 if (!$rawData) {
@@ -134,9 +46,6 @@ if (!$data || !isset($data['points']) || !is_array($data['points'])) {
 }
 
 $points = $data['points'];
-$elevationResults = [];
-$missingTiles = [];
-
 // Caminho para os arquivos SRTM
 $srtmDirectory = dirname(__DIR__, 2) . "/SRTM3/";
 
@@ -147,48 +56,17 @@ if (!is_dir($srtmDirectory)) {
     exit;
 }
 
-// Processa cada ponto
-foreach ($points as $point) {
-    if (!isset($point['latitude']) || !isset($point['longitude'])) {
-        $elevationResults[] = [
-            'latitude' => isset($point['latitude']) ? $point['latitude'] : null,
-            'longitude' => isset($point['longitude']) ? $point['longitude'] : null,
-            'elevation' => 'N/A'
-        ];
-        continue;
-    }
+$sampled = (new SrtmTerrainGrid())->samplePoints($srtmDirectory, $points);
 
-    $lat = floatval($point['latitude']);
-    $lon = floatval($point['longitude']);
-
-    // Obter o nome do tile SRTM correspondente
-    $tileName = getSRTMTile($lat, $lon);
-    $tilePath = $srtmDirectory . $tileName;
-
-    if (!is_file($tilePath)) {
-        $missingTiles[$tileName] = true;
-        continue;
-    }
-
-    // Obter a elevação do ponto
-    $elevation = getElevationFromTile($tilePath, $lat, $lon);
-
-    $elevationResults[] = [
-        'latitude' => $lat,
-        'longitude' => $lon,
-        'elevation' => ($elevation !== null) ? $elevation : 'N/A'
-    ];
-}
-
-if (!empty($missingTiles)) {
+if (!empty($sampled['missingTiles'])) {
     http_response_code(400);
     echo json_encode([
         'error' => 'Arquivos de elevação faltando',
-        'missingTiles' => array_keys($missingTiles)
+        'missingTiles' => $sampled['missingTiles']
     ]);
     exit;
 }
 
 // Retorna os resultados como JSON
-echo json_encode($elevationResults);
+echo json_encode($sampled['results']);
 ?>
