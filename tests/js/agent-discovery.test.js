@@ -103,38 +103,40 @@ test('missing or invalid public URL never produces a misleading sitemap', async 
 
 test('official root host uses the fixed public URL without affecting other installations', async () => {
     await withServer(null, async base => {
-        const headers = { Host: 'asecoladatatica.fun' };
+        const headers = { Host: 'aescoladatatica.fun' };
         let response = await requestWithHost(`${base}robots`, { headers });
         assert.equal(response.status, 200);
         assert.equal(await response.text(), read('robots.txt'));
 
         response = await requestWithHost(`${base}sitemap`, { headers });
         assert.equal(response.status, 200);
-        assert.match(await response.text(), /<loc>https:\/\/asecoladatatica\.fun\/sobre\.html<\/loc>/);
+        assert.match(await response.text(), /<loc>https:\/\/aescoladatatica\.fun\/sobre\.html<\/loc>/);
 
         const endpoint = base.replace('discovery.php?resource=', 'mcp.php');
         response = await requestWithHost(`${endpoint}?resource=card`, { headers });
-        assert.equal((await response.json()).transport.endpoint, 'https://asecoladatatica.fun/mcp');
+        assert.equal((await response.json()).transport.endpoint, 'https://aescoladatatica.fun/mcp');
         response = await requestWithHost(endpoint, {
             method: 'POST',
-            headers: { ...headers, 'Content-Type': 'application/json', Origin: 'https://asecoladatatica.fun' },
+            headers: { ...headers, 'Content-Type': 'application/json', Origin: 'https://aescoladatatica.fun' },
             body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'ping' })
         });
         assert.equal(response.status, 200);
 
-        response = await requestWithHost(`${base}sitemap`, { headers: { Host: 'asecoladatatica.fun.untrusted.invalid' } });
+        response = await requestWithHost(`${base}sitemap`, { headers: { Host: 'aescoladatatica.fun.untrusted.invalid' } });
+        assert.equal(response.status, 503);
+        response = await requestWithHost(`${base}sitemap`, { headers: { Host: 'asecoladatatica.fun' } });
         assert.equal(response.status, 503);
     });
 
     await withServer('https://example.test/plan/', async base => {
-        const response = await requestWithHost(`${base}sitemap`, { headers: { Host: 'asecoladatatica.fun' } });
+        const response = await requestWithHost(`${base}sitemap`, { headers: { Host: 'aescoladatatica.fun' } });
         assert.match(await response.text(), /<loc>https:\/\/example\.test\/plan\/<\/loc>/);
     });
 
     const script = [
         'require $argv[1];',
         'putenv("PLANMILT_PUBLIC_URL");',
-        '$_SERVER["HTTP_HOST"] = "asecoladatatica.fun";',
+        '$_SERVER["HTTP_HOST"] = "aescoladatatica.fun";',
         '$_SERVER["SCRIPT_NAME"] = "/plan/php/endpoints/discovery.php";',
         'echo json_encode(\\PlanMilT\\Infrastructure\\Http\\PublicUrl::get());'
     ].join(' ');
