@@ -1,5 +1,11 @@
 # PlanMilT 2.0
 
+[![PHP 8.3+](https://img.shields.io/badge/PHP-8.3%2B-777BB4?style=for-the-badge&logo=php&logoColor=white)](https://www.php.net/)
+[![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)](https://developer.mozilla.org/docs/Web/JavaScript)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white)](https://www.sqlite.org/)
+[![Leaflet](https://img.shields.io/badge/Leaflet-199900?style=for-the-badge&logo=leaflet&logoColor=white)](https://leafletjs.com/)
+[![Apache](https://img.shields.io/badge/Apache-D22128?style=for-the-badge&logo=apache&logoColor=white)](https://httpd.apache.org/)
+
 [Português](#português) | [English](#english)
 
 ## Português
@@ -10,14 +16,14 @@ Com um mapa interativo, é possível desenhar, medir distâncias e áreas, organ
 
 ### Destaques da versão 2.0
 
-- **Predição de enlace e cobertura:** analise enlaces de rádio e visada ótica com dados de elevação.
-- **Salvamento local:** recupere o último rascunho do mapa e a sequência de tarefas em edição no mesmo navegador.
-- **Trabalho offline:** prepare pacotes de mapas e elevação enquanto conectado para continuar trabalhando sem internet.
-- **Previsão do tempo:** consulte as condições estimadas e a previsão para o centro do mapa.
-- **Simbologia militar:** crie e personalize ícones, selecione símbolos e desenhe gráficos táticos.
-- **Visualização 3D:** explore o relevo com desenhos e coberturas visíveis no mapa.
-- **Planejamento por tarefas:** organize sequências para apoiar análises e sugestões de planejamento.
-- **Mais ferramentas:** adicione camadas WMS, crie temas georreferenciados e imprima mapas em escala.
+- 📡 **Predição de enlace e cobertura:** analise enlaces de rádio e visada ótica com dados de elevação.
+- 💾 **Salvamento local:** recupere o último rascunho do mapa e a sequência de tarefas em edição no mesmo navegador.
+- 📴 **Trabalho offline:** prepare pacotes de mapas e elevação enquanto conectado para continuar trabalhando sem internet.
+- 🌤️ **Previsão do tempo:** consulte as condições estimadas e a previsão para o centro do mapa.
+- 🎖️ **Simbologia militar:** crie e personalize ícones, selecione símbolos e desenhe gráficos táticos.
+- 🗺️ **Visualização 3D:** explore o relevo com desenhos e coberturas visíveis no mapa.
+- 📋 **Planejamento por tarefas:** organize sequências para apoiar análises e sugestões de planejamento.
+- 🧰 **Mais ferramentas:** adicione camadas WMS, crie temas georreferenciados e imprima mapas em escala.
 
 ### Instalação
 
@@ -70,14 +76,14 @@ Its interactive map supports drawings, distance and area measurements, layers an
 
 ### Version 2.0 highlights
 
-- **Radio links and coverage:** analyze radio links and optical line of sight using elevation data.
-- **Local saving:** restore the last map draft and task sequence in the same browser.
-- **Offline work:** prepare map and elevation packages while online for later use without internet.
-- **Weather forecast:** view estimated conditions and forecasts for the map center.
-- **Military symbology:** create and customize icons, select symbols, and draw tactical graphics.
-- **3D view:** explore terrain with visible map drawings and coverage overlays.
-- **Task-based planning:** organize sequences to support analysis and planning suggestions.
-- **More tools:** add WMS layers, create georeferenced themes, and print maps to scale.
+- 📡 **Radio links and coverage:** analyze radio links and optical line of sight using elevation data.
+- 💾 **Local saving:** restore the last map draft and task sequence in the same browser.
+- 📴 **Offline work:** prepare map and elevation packages while online for later use without internet.
+- 🌤️ **Weather forecast:** view estimated conditions and forecasts for the map center.
+- 🎖️ **Military symbology:** create and customize icons, select symbols, and draw tactical graphics.
+- 🗺️ **3D view:** explore terrain with visible map drawings and coverage overlays.
+- 📋 **Task-based planning:** organize sequences to support analysis and planning suggestions.
+- 🧰 **More tools:** add WMS layers, create georeferenced themes, and print maps to scale.
 
 ### Installation
 

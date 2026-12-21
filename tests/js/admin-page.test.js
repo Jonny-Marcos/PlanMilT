@@ -93,7 +93,10 @@ function createAdminPage(config) {
             return currentPasswordInput;
         }
     };
-    const script = endpoint.match(/<script>([\s\S]*?)<\/script>/)[1]
+    const scriptStart = endpoint.indexOf('<script>');
+    const scriptEnd = endpoint.indexOf('</script>', scriptStart);
+    assert.ok(scriptStart !== -1 && scriptEnd > scriptStart, 'Admin script not found.');
+    const script = endpoint.slice(scriptStart + '<script>'.length, scriptEnd)
         .replace('<?= $clientConfig ?>', JSON.stringify(config));
     vm.runInNewContext(script, {
         document,
