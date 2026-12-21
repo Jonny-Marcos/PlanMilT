@@ -1,32 +1,33 @@
 <?php
 /**
  * Lista os caminhos públicos dos símbolos SVG disponíveis para o mapa.
- *
- * Mantém os caminhos relativos à raiz pública usados pelo frontend.
  */
-// Diretórios para procurar arquivos SVG
-$directories = array(
-    $_SERVER['DOCUMENT_ROOT'] . '/symbols/c2',
-    $_SERVER['DOCUMENT_ROOT'] . '/symbols/enemy',
-    $_SERVER['DOCUMENT_ROOT'] . '/symbols/friend'
-);
+$installationPath = dirname(__DIR__, 2);
+$scriptName = $_SERVER['SCRIPT_NAME'] ?? '';
+$basePath = preg_replace('~/(?:php/endpoints|symbols)/icons\.php$~', '', $scriptName, 1, $matches);
 
-$icons = array(); // Inicializa o array para coletar os ícones
+header('Content-Type: application/json; charset=utf-8');
+if ($basePath === null || $matches !== 1) {
+    http_response_code(500);
+    echo json_encode(['error' => 'Não foi possível localizar os ícones.']);
+    exit;
+}
 
-foreach ($directories as $directoryPath) {
-    if (is_dir($directoryPath)) {
-        // Filtra arquivos para incluir apenas .svg
-        $files = array_filter(scandir($directoryPath), function($item) use ($directoryPath) {
-            return is_file($directoryPath . '/' . $item) && strtolower(pathinfo($item, PATHINFO_EXTENSION)) == 'svg';
-        });
+$icons = [];
+foreach (['c2', 'enemy', 'friend'] as $directory) {
+    $directoryPath = $installationPath . '/symbols/' . $directory;
+    $files = @scandir($directoryPath);
+    if ($files === false) {
+        http_response_code(500);
+        echo json_encode(['error' => 'Não foi possível carregar a lista de ícones.']);
+        exit;
+    }
 
-        foreach ($files as $file) {
-            // Adiciona o caminho do arquivo relativo ao diretório raiz do servidor
-            $relativePath = str_replace($_SERVER['DOCUMENT_ROOT'], '', $directoryPath) . '/' . $file;
-            $icons[] = $relativePath;
+    foreach ($files as $file) {
+        if (is_file($directoryPath . '/' . $file) && strtolower(pathinfo($file, PATHINFO_EXTENSION)) === 'svg') {
+            $icons[] = $basePath . '/symbols/' . $directory . '/' . $file;
         }
     }
 }
 
 echo json_encode($icons);
-?>

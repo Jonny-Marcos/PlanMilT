@@ -101,7 +101,7 @@ Todo o PHP da aplicação fica em `php/`. Os endpoints públicos ficam em `php/e
 - `elevation-hgt.php`: entrega HGT local validado por POST same-origin para preparação de rádio offline, sem depender de acesso HTTP direto a `SRTM3/`.
 - `sigs.php`: fornece a lista de SIGs/camadas ao frontend.
 - `proxy.php`: proxy de requisições externas, incluindo uso por serviços de mapa; requer revisão cuidadosa de destinos, redirecionamentos, limites e protocolos.
-- `icons.php`: fornece os ícones disponíveis em `symbols/`; a URL histórica `/symbols/icons.php` é reescrita para esse endpoint.
+- `icons.php`: lista os SVGs de `symbols/` a partir da raiz da instalação, sem depender de `DOCUMENT_ROOT`, e retorna URLs com o prefixo dessa instalação; diretório ausente ou ilegível resulta em erro HTTP 500. A URL histórica `/symbols/icons.php` é reescrita para esse endpoint. Testes: `node --test tests/js/icons-http.test.js tests/js/icon-selector.test.js tests/js/task-parameters.test.js`.
 - `php/bootstrap.php`: carrega os serviços compartilhados.
 - `php/src/Infrastructure/Database/ConnectionFactory.php`: conexão SQLite.
 - `php/src/Infrastructure/Database/SchemaMigrator.php`: migrações versionadas para nomes ingleses, timestamps e índices únicos, sem exclusão automática de dados.
