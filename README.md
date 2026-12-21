@@ -48,7 +48,7 @@ Bibliotecas, símbolos, mapas e dados de terceiros têm licenças e termos próp
 
 ### Créditos
 
-- [Portal de Simbologia Militar do Exército Brasileiro](https://simbologia.eb.mil.br/), pela simbologia e pelo catálogo adaptados; consulte a [licença do Portal](js/library/planmilt-symbols/LICENSE-SIMBOLOGIA.txt) e a [biblioteca PlanMilT Symbols](js/library/planmilt-symbols/README.md).
+- [Portal de Simbologia Militar do Exército Brasileiro](https://simbologia.eb.mil.br/), pela simbologia e pelo catálogo adaptados; consulte a [biblioteca PlanMilT Symbols](js/library/planmilt-symbols/README.md).
 - [Leaflet](https://leafletjs.com/) e seus plugins, incluindo Leaflet Draw e ferramentas de busca, medição e impressão.
 - [MilSymbols](https://github.com/spatialillusions/milsymbol) e [@zaes/tactical-graphics](https://github.com/zaes-code/tactical-graphics), usados na simbologia e nos gráficos táticos.
 - [Turf.js](https://turfjs.org/), [Chart.js](https://www.chartjs.org/), [SweetAlert2](https://sweetalert2.github.io/), [TinyMCE](https://www.tiny.cloud/), [Fabric.js](https://fabricjs.com/), [JSZip](https://stuk.github.io/jszip/), [html2canvas](https://html2canvas.hertzen.com/), [jQuery](https://jquery.com/), [Proj4js](https://proj4js.org/) e [Font Awesome](https://fontawesome.com/).
@@ -108,7 +108,7 @@ Third-party libraries, symbols, maps, and data have their own licenses and terms
 
 ### Credits
 
-- The [Brazilian Army Military Symbology Portal](https://simbologia.eb.mil.br/) for the adapted symbols and catalog; see the [Portal license](js/library/planmilt-symbols/LICENSE-SIMBOLOGIA.txt) and the [PlanMilT Symbols library](js/library/planmilt-symbols/README.md).
+- The [Brazilian Army Military Symbology Portal](https://simbologia.eb.mil.br/) for the adapted symbols and catalog; see the [PlanMilT Symbols library](js/library/planmilt-symbols/README.md).
 - [Leaflet](https://leafletjs.com/) and its plugins, including Leaflet Draw and search, measurement, and printing tools.
 - [MilSymbols](https://github.com/spatialillusions/milsymbol) and [@zaes/tactical-graphics](https://github.com/zaes-code/tactical-graphics), used for symbology and tactical graphics.
 - [Turf.js](https://turfjs.org/), [Chart.js](https://www.chartjs.org/), [SweetAlert2](https://sweetalert2.github.io/), [TinyMCE](https://www.tiny.cloud/), [Fabric.js](https://fabricjs.com/), [JSZip](https://stuk.github.io/jszip/), [html2canvas](https://html2canvas.hertzen.com/), [jQuery](https://jquery.com/), [Proj4js](https://proj4js.org/), and [Font Awesome](https://fontawesome.com/).
