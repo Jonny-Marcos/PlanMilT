@@ -81,6 +81,12 @@ $assertThrows(
     static fn () => $service->changePassword('12345678', 'short'),
     'A weak administrator password was accepted.'
 );
+$assertThrows(
+    static fn () => $service->changePassword('incorrect', 'new-pass'),
+    'The administrator password changed without the current password.'
+);
+$assert($service->authenticate('12345678', '198.51.100.5')['mustChangePassword'],
+    'A failed password change modified the original password.');
 $service->changePassword('12345678', 'new-pass');
 $remoteLogin = $service->authenticate('new-pass', '198.51.100.5');
 $assert(!$remoteLogin['mustChangePassword'], 'A changed admin password did not unlock administration.');

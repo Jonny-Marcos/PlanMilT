@@ -166,8 +166,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
     </section>
     <section id="passwordPanel" class="panel" hidden>
         <p class="eyebrow">Segurança da conta</p>
-        <h2>Defina uma nova senha antes de continuar</h2>
-        <p>A senha inicial é temporária. Defina uma nova senha com pelo menos 8 caracteres para liberar o painel.</p>
+        <h2 id="passwordTitle">Alterar senha administrativa</h2>
+        <p id="passwordDescription">Informe a senha atual e escolha uma nova senha com pelo menos 8 caracteres.</p>
         <form id="passwordForm">
             <label>Senha atual
                 <input type="password" name="currentPassword" autocomplete="current-password" required>
@@ -178,7 +178,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
             <label>Confirme a nova senha
                 <input type="password" name="confirmPassword" autocomplete="new-password" minlength="8" required>
             </label>
-            <button type="submit">Alterar senha</button>
+            <div class="actions">
+                <button type="submit">Alterar senha</button>
+                <button id="cancelPasswordButton" class="secondary" type="button" hidden>Cancelar</button>
+            </div>
         </form>
     </section>
     <section id="adminPanel" hidden>
@@ -206,6 +209,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
                 <button id="editSettingsButton" type="button" hidden>Editar configurações</button>
                 <button id="newButton" type="button">Novo registro</button>
                 <button id="refreshButton" class="secondary" type="button">Atualizar</button>
+                <button id="changePasswordButton" class="secondary" type="button">Alterar senha</button>
                 <button id="logoutButton" class="secondary" type="button">Sair</button>
             </div>
         </div>
@@ -311,6 +315,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
     const recordForm = document.getElementById('recordForm');
     let offset = 0;
     let currentId = 0;
+    let changingPassword = false;
     const defaultLayerOptions = [
         ['OpenTopo', 'OpenTopo (relevo)'],
         ['Google Satellite', 'Google Satellite'],
@@ -361,9 +366,16 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
     }
 
     function updatePanels() {
+        const showPassword = adminConfig.authenticated && (adminConfig.mustChangePassword || changingPassword);
         loginPanel.hidden = adminConfig.authenticated;
-        passwordPanel.hidden = !adminConfig.authenticated || !adminConfig.mustChangePassword;
-        adminPanel.hidden = !adminConfig.authenticated || adminConfig.mustChangePassword;
+        passwordPanel.hidden = !showPassword;
+        adminPanel.hidden = !adminConfig.authenticated || showPassword;
+        document.getElementById('cancelPasswordButton').hidden = adminConfig.mustChangePassword;
+        document.getElementById('passwordTitle').textContent = adminConfig.mustChangePassword
+            ? 'Defina uma nova senha antes de continuar' : 'Alterar senha administrativa';
+        document.getElementById('passwordDescription').textContent = adminConfig.mustChangePassword
+            ? 'A senha inicial é temporária. Defina uma nova senha com pelo menos 8 caracteres para liberar o painel.'
+            : 'Informe a senha atual e escolha uma nova senha com pelo menos 8 caracteres.';
         document.getElementById('newButton').hidden = !['map_services', 'plans', 'task_sequences'].includes(entitySelect.value);
     }
 
@@ -813,6 +825,22 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
         }
     });
 
+    document.getElementById('changePasswordButton').addEventListener('click', () => {
+        changingPassword = true;
+        updatePanels();
+        showNotice('');
+        document.querySelector('#passwordForm [name="currentPassword"]').focus();
+    });
+
+    document.getElementById('cancelPasswordButton').addEventListener('click', () => {
+        if (adminConfig.mustChangePassword) return;
+        document.getElementById('passwordForm').reset();
+        changingPassword = false;
+        updatePanels();
+        showNotice('');
+        document.getElementById('changePasswordButton').focus();
+    });
+
     document.getElementById('passwordForm').addEventListener('submit', async event => {
         event.preventDefault();
         const form = new FormData(event.currentTarget);
@@ -826,9 +854,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
                 newPassword: form.get('newPassword')
             });
             if (result.csrf) adminConfig.csrf = result.csrf;
+            const wasRequired = adminConfig.mustChangePassword;
             adminConfig.mustChangePassword = false;
+            changingPassword = false;
+            event.currentTarget.reset();
             updatePanels();
-            await loadRecords();
+            if (wasRequired) await loadRecords();
             showNotice('Senha alterada. O painel está liberado.');
         } catch (error) {
             showNotice(error.message, true);
@@ -917,6 +948,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
             await request('logout');
             adminConfig.authenticated = false;
             adminConfig.mustChangePassword = false;
+            changingPassword = false;
+            document.getElementById('passwordForm').reset();
             updatePanels();
             showNotice('Sessão encerrada.');
         } catch (error) {

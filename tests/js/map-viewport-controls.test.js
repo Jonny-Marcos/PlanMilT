@@ -46,6 +46,7 @@ function createControls(width, translationReady = true) {
         window: {
             innerWidth: width,
             PlanMilT: { geolocation: { attach() {} }, kmzExport: { attach() {} }, mapPointInfo: { attach() {} },
+                weatherForecast: { attach() {} },
                 translation: { isReady: () => translationReady } }
         },
         document: {
