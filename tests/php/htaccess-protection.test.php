@@ -26,4 +26,8 @@ foreach (['index.html', 'offline-worker.js', 'map.sqlite-guide', 'bd.db-wal.css'
         throw new RuntimeException("Arquivo público corresponde indevidamente à regra: {$filename}");
     }
 }
+if (!str_contains($config, 'RewriteRule ^\.well-known/mcp/server-card\.json$')
+    || !str_contains($config, 'RewriteRule ^\.well-known(?:/|$) - [F,END,NC]')) {
+    throw new RuntimeException('A descoberta MCP deve ser a única exceção em .well-known.');
+}
 echo "Testes de proteção dos arquivos Apache passaram.\n";

@@ -88,10 +88,10 @@ function loadWorker(caches, network) {
             return messages;
         },
         /** Retorna a resposta do worker ou null quando ele não intercepta a requisição. */
-        async fetchEvent(url, mode = 'cors') {
+        async fetchEvent(url, mode = 'cors', accept = '') {
             let responder = null;
             listeners.get('fetch')({
-                request: { method: 'GET', url, mode },
+                request: { method: 'GET', url, mode, headers: new Headers({ Accept: accept }) },
                 respondWith(promise) { responder = promise; }
             });
             return responder;
@@ -193,9 +193,12 @@ const tileResponse = () => new Response('png', { headers: { 'Content-Type': 'ima
 test('worker caches the application shell, then serves it and its assets without network', async () => {
     const caches = createCacheStorage();
     const network = createNetwork({
-        '/index.html': () => new Response('<link href="css/app.css"><script src="js/features/main.js"></script>'),
+        '/index.html': () => new Response('<link href="css/app.css"><link href="llms.txt"><a href="sobre.html">Sobre</a><script src="js/features/main.js"></script><script src="js/features/agent-discovery.js"></script>'),
         '/css/app.css': () => new Response('body{background:url("../img/bg.png")}'),
         '/js/features/main.js': () => new Response('//main'),
+        '/js/features/agent-discovery.js': () => new Response('//agent'),
+        '/llms.txt': () => new Response('# PlanMilT'),
+        '/sobre.html': () => new Response('<h1>Sobre</h1>'),
         '/img/bg.png': () => new Response('png'),
         '/visualizador-3d.html': () => new Response('<script src="js/features/map-3d-viewer.js"></script>'),
         '/js/features/map-3d-viewer.js': () => new Response('//viewer')
@@ -203,8 +206,10 @@ test('worker caches the application shell, then serves it and its assets without
     const worker = loadWorker(caches, network);
     await worker.install();
 
-    const shell = await caches.open('planmilt-app-shell-v30');
-    for (const asset of ['index.html', 'css/app.css', 'js/features/main.js', 'img/bg.png', 'js/features/map-3d-viewer.js']) {
+    const shellNames = (await caches.keys()).filter(name => name.startsWith('planmilt-app-shell-'));
+    assert.equal(shellNames.length, 1);
+    const shell = await caches.open(shellNames[0]);
+    for (const asset of ['index.html', 'css/app.css', 'js/features/main.js', 'js/features/agent-discovery.js', 'llms.txt', 'sobre.html', 'img/bg.png', 'js/features/map-3d-viewer.js']) {
         assert.ok(await shell.match(`${ORIGIN}/${asset}`), `${asset} deve estar no cache do shell`);
     }
 
@@ -213,6 +218,7 @@ test('worker caches the application shell, then serves it and its assets without
     assert.match(await navigation.text(), /main\.js/);
     const script = await worker.fetchEvent(`${ORIGIN}/js/features/main.js`, 'no-cors');
     assert.equal(await script.text(), '//main');
+    assert.equal(await worker.fetchEvent(`${ORIGIN}/index.html`, 'cors', 'text/markdown'), null);
 
     const unknownPage = await worker.fetchEvent(`${ORIGIN}/outra-pagina`, 'navigate');
     assert.match(await unknownPage.text(), /main\.js/);

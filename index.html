@@ -4,8 +4,45 @@
         <meta charset="utf-8">
         <meta http-equiv="X-UA-Compatible" content="IE=edge">
         <meta name="viewport" content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width">
+        <meta name="description" content="PlanMilT: mapa interativo de código aberto para apoiar o ensino do planejamento tático.">
         <meta name="mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-capable" content="yes">
+        <link rel="canonical" href="./">
+        <link rel="alternate" type="text/markdown" href="llms.txt">
+        <link rel="author" href="sobre.html">
+        <link rel="license" href="LICENSE">
+        <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@graph": [
+                {
+                    "@type": "WebSite",
+                    "name": "PlanMilT",
+                    "description": "Aplicação de apoio ao ensino do planejamento tático."
+                },
+                {
+                    "@type": "SoftwareApplication",
+                    "name": "PlanMilT",
+                    "applicationCategory": "EducationalApplication",
+                    "operatingSystem": "Navegador web",
+                    "description": "Mapa interativo com desenhos, simbologia militar, rádio e recursos offline.",
+                    "author": {
+                        "@type": "Person",
+                        "name": "João Marcos Barbosa Oliveira",
+                        "email": "jonnymarcosjoao@gmail.com"
+                    }
+                },
+                {
+                    "@type": "SoftwareSourceCode",
+                    "name": "Código-fonte do PlanMilT",
+                    "description": "Código próprio do PlanMilT; componentes de terceiros possuem licenças próprias.",
+                    "codeRepository": "https://github.com/Jonny-Marcos/PlanMilT",
+                    "sameAs": "https://github.com/Jonny-Marcos/PlanMilT",
+                    "license": "https://opensource.org/license/mit"
+                }
+            ]
+        }
+        </script>
         <link rel="manifest" href="manifest.webmanifest">
         <link rel="stylesheet" href="css/leaflet.css">
         <link rel="stylesheet" href="css/fontawesome-all.min.css">
@@ -66,6 +103,12 @@
         <title>PlanMilT</title>
     </head>
     <body>
+        <h1 class="planmilt-screen-reader-only">PlanMilT — planejamento tático em mapa</h1>
+        <nav class="planmilt-discovery-links" aria-label="Informações do projeto">
+            <a href="sobre.html">Sobre e contato</a>
+            <a href="sobre.html#contato">Contato</a>
+            <a href="sobre.html#licenca">Licença</a>
+        </nav>
         <div id="offlineStatus" class="offline-status" role="status" aria-live="polite" aria-hidden="true" hidden>
             <i class="fas fa-wifi" aria-hidden="true"></i>
             Modo offline
@@ -202,6 +245,7 @@
         <script src="js/features/translation.js"></script>
         <script src="js/features/local-history.js"></script>
         <script src="js/features/local-preferences.js"></script>
+        <script src="js/features/agent-discovery.js"></script>
         <script src="js/features/welcome.js"></script>
         <script src="js/features/elevation-files.js"></script>
         <script src="js/library/fabric.min.js"></script>

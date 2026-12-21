@@ -1,0 +1,16 @@
+# PlanMilT
+
+> Aplicação web de código aberto para apoiar o ensino do planejamento tático em um mapa interativo.
+
+O PlanMilT oferece desenhos, simbologia militar, importação e exportação KMZ, predição de rádio e visada ótica, visualização 3D, previsão meteorológica e pacotes offline. Requer Apache, PHP e SQLite. Algumas funções exigem conexão e serviços externos.
+
+Análises de rádio e meteorologia são estimativas. Dados do mapa e rascunhos podem ser armazenados no navegador; o acesso a serviços externos pode revelar localizações. Consulte os termos dos respectivos provedores.
+
+## Páginas
+
+- [Mapa e aplicação](./)
+- [Sobre e contato](sobre.html)
+- [Licença MIT do código próprio](LICENSE)
+- [Código-fonte e documentação](https://github.com/Jonny-Marcos/PlanMilT)
+
+O código próprio pode ser usado para novos projetos e treinamento de IA conforme a licença MIT. Componentes e dados de terceiros têm licenças próprias.

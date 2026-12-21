@@ -86,7 +86,8 @@
                             title: 'Dados locais e informações importantes',
                             content: `<p>Recentes guardam apenas nome e data; o rascunho local pode conter desenhos e cópias de imagens autorizadas. Pessoas no mesmo perfil do navegador podem acessá-los; limpe os dados do site em computadores compartilhados.</p>
 <p>Busca, camadas externas, previsão e tradução podem enviar informações aos respectivos provedores. Evite usá-los para dados ou localizações sensíveis. O acesso ao Street View é opcional.</p>
-<p><i class="fas fa-comment-dots" aria-hidden="true"></i> Envie sugestões de desenvolvimento pelo botão de mensagem e acompanhe respostas neste navegador. Não inclua dados pessoais ou sensíveis.</p>`
+<p><i class="fas fa-comment-dots" aria-hidden="true"></i> Envie sugestões de desenvolvimento pelo botão de mensagem e acompanhe respostas neste navegador. Não inclua dados pessoais ou sensíveis.</p>
+<p><a href="sobre.html" target="_blank" rel="noopener noreferrer">Sobre o PlanMilT, contato e licença</a></p>`
                         }
                     ];
                     Swal.fire({

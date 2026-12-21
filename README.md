@@ -4,7 +4,7 @@
 
 ## Português
 
-O **PlanMilT** é uma aplicação web de código aberto para apoiar o planejamento de operações militares no nível tático. Foi desenvolvido pelo Capitão de Comunicações Barbosa Oliveira durante o Curso de Aperfeiçoamento de Oficiais da Escola de Aperfeiçoamento de Oficiais, com o objetivo de apoiar o ensino do planejamento tático.
+O **PlanMilT** é uma aplicação web para apoiar o planejamento de operações militares no nível tático. Foi desenvolvido pelo Capitão de Comunicações Barbosa Oliveira durante o Curso de Aperfeiçoamento de Oficiais da Escola de Aperfeiçoamento de Oficiais, em 2024, com o objetivo de apoiar o ensino do planejamento tático.
 
 Com um mapa interativo, é possível desenhar, medir distâncias e áreas, organizar camadas e ícones, editar textos e importar ou exportar arquivos KMZ.
 
