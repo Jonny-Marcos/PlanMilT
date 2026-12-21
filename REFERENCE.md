@@ -60,7 +60,18 @@ A aplicação é construída com as seguintes tecnologias e bibliotecas:
 4. Garanta que o usuário do Apache possa ler os arquivos do projeto e gravar em `bd.db`, no diretório que contém esse banco e em `SRTM3/`.
 5. Acesse `http://localhost/PlanMilT/` ou o endereço configurado no servidor.
 
-Em instalações em subdiretório, os caminhos legados absolutos `/carregar.php` e `/salvar.php` continuam acessando a raiz da origem e seu banco histórico. Configure essa raiz para atendê-los ou instale na raiz da origem; não suponha que eles usem o banco do subdiretório. `PLANMILT_DB_PATH` permite configurar o caminho do banco de cada instalação.
+O frontend salva e carrega desenhos pelos endpoints relativos à própria instalação, inclusive em subdiretórios. Se uma versão anterior acessava os endpoints da raiz e outro banco, os dados antigos não são copiados automaticamente: identifique e faça backup dos bancos antes de atualizar. `PLANMILT_DB_PATH` configura o banco de todos os serviços PHP da instalação; verifique os efeitos sobre os demais dados antes de alterá-lo.
+
+Para descoberta por buscadores com a aplicação em `https://aescoladatatica.fun/PlanMilT/`, configure na **raiz do domínio** um `/robots.txt` com as seguintes diretivas (mescle-as ao arquivo existente, se houver):
+
+```text
+User-agent: *
+Disallow: /PlanMilT/admin.php
+Disallow: /PlanMilT/php/
+Sitemap: https://aescoladatatica.fun/PlanMilT/sitemap.xml
+```
+
+O arquivo em `/PlanMilT/robots.txt` não substitui o da raiz para robôs. Para descoberta MCP, publique também na raiz `/.well-known/mcp/server-card.json`, servindo o conteúdo de `/PlanMilT/.well-known/mcp/server-card.json` e mantendo-o atualizado. A aplicação não altera arquivos fora de seu diretório. Outras instalações devem configurar `PLANMILT_PUBLIC_URL` com a URL pública completa, incluindo o subdiretório.
 
 Para uma cópia consistente do SQLite, use sua ferramenta de backup ou pare os acessos ao banco antes de copiá-lo. Confirme que o Apache bloqueia por HTTP o banco e seus arquivos auxiliares `-journal`, `-wal` e `-shm`.
 
@@ -188,7 +199,7 @@ The application is built with the following technologies and libraries:
 4. Ensure the Apache user can read the project files and write to `bd.db`, its containing directory, and `SRTM3/`.
 5. Open `http://localhost/PlanMilT/` or the address configured on the server.
 
-In subdirectory installations, the absolute legacy paths `/carregar.php` and `/salvar.php` still access the origin root and its historical database. Configure that root to serve them or install at the origin root; do not assume they use the subdirectory database. `PLANMILT_DB_PATH` configures the database path for each installation.
+The frontend saves and loads drawings through endpoints relative to its own installation, including in subdirectories. If an earlier version used root endpoints and a different database, existing data is not copied automatically: identify and back up the databases before upgrading. `PLANMILT_DB_PATH` configures the database for all PHP services in the installation; assess the effect on other data before changing it.
 
 For a consistent SQLite copy, use its backup tool or stop database access before copying it. Verify that Apache blocks HTTP access to the database and its `-journal`, `-wal`, and `-shm` auxiliary files.
 

@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
 const net = require('node:net');
+const os = require('node:os');
 const path = require('node:path');
 const { spawn, execFileSync } = require('node:child_process');
 const test = require('node:test');
@@ -28,7 +29,7 @@ function requestWithHost(url, options) {
     });
 }
 
-async function withServer(publicUrl, run) {
+async function withServer(publicUrl, run, options = {}) {
     const socket = net.createServer();
     await new Promise(resolve => socket.listen(0, '127.0.0.1', resolve));
     const port = socket.address().port;
@@ -36,8 +37,8 @@ async function withServer(publicUrl, run) {
     const env = { ...process.env };
     if (publicUrl === null) delete env.PLANMILT_PUBLIC_URL;
     else env.PLANMILT_PUBLIC_URL = publicUrl;
-    const server = spawn('php', ['-S', `127.0.0.1:${port}`, '-t', root], { env, stdio: 'ignore' });
-    const base = `http://127.0.0.1:${port}/php/endpoints/discovery.php?resource=`;
+    const server = spawn('php', ['-S', `127.0.0.1:${port}`, '-t', options.documentRoot || root], { env, stdio: 'ignore' });
+    const base = `http://127.0.0.1:${port}${options.prefix || ''}/php/endpoints/discovery.php?resource=`;
     try {
         let ready = false;
         for (let attempt = 0; attempt < 100; attempt++) {
@@ -142,6 +143,42 @@ test('official root host uses the fixed public URL without affecting other insta
         'echo json_encode(\\PlanMilT\\Infrastructure\\Http\\PublicUrl::get());'
     ].join(' ');
     assert.equal(execFileSync('php', ['-r', script, path.join(root, 'php/src/Infrastructure/Http/PublicUrl.php')], { encoding: 'utf8' }), 'null');
+});
+
+test('official subdirectory discovery uses its fixed URL and rejects other hosts', async () => {
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'planmilt-discovery-'));
+    try {
+        fs.symlinkSync(root, path.join(directory, 'PlanMilT'), 'dir');
+        await withServer(null, async base => {
+            const headers = { Host: 'aescoladatatica.fun' };
+            const robots = await requestWithHost(`${base}robots`, { headers });
+            assert.match(await robots.text(), /Sitemap: https:\/\/aescoladatatica\.fun\/PlanMilT\/sitemap\.xml/);
+            const sitemap = await requestWithHost(`${base}sitemap`, { headers });
+            assert.equal(sitemap.status, 200);
+            const xml = await sitemap.text();
+            assert.match(xml, /<loc>https:\/\/aescoladatatica\.fun\/PlanMilT\/<\/loc>/);
+            assert.match(xml, /<loc>https:\/\/aescoladatatica\.fun\/PlanMilT\/sobre\.html<\/loc>/);
+            const endpoint = base.replace('discovery.php?resource=', 'mcp.php');
+            const card = await requestWithHost(`${endpoint}?resource=card`, { headers });
+            assert.equal((await card.json()).transport.endpoint, 'https://aescoladatatica.fun/PlanMilT/mcp');
+            const ping = await requestWithHost(endpoint, {
+                method: 'POST',
+                headers: { ...headers, 'Content-Type': 'application/json', Origin: 'https://aescoladatatica.fun' },
+                body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'ping' })
+            });
+            assert.equal(ping.status, 200);
+            assert.equal((await requestWithHost(`${base}sitemap`, {
+                headers: { Host: 'aescoladatatica.fun.untrusted.invalid' }
+            })).status, 503);
+        }, { documentRoot: directory, prefix: '/PlanMilT' });
+        await withServer('https://example.test/other/', async base => {
+            const response = await requestWithHost(`${base}sitemap`, { headers: { Host: 'aescoladatatica.fun' } });
+            assert.match(await response.text(), /<loc>https:\/\/example\.test\/other\/<\/loc>/);
+        }, { documentRoot: directory, prefix: '/PlanMilT' });
+    } finally {
+        fs.unlinkSync(path.join(directory, 'PlanMilT'));
+        fs.rmdirSync(directory);
+    }
 });
 
 test('sitemap escapes XML characters in a configured installation URL', async () => {

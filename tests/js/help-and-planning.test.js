@@ -31,11 +31,42 @@ test('shared planning links load names using the current and legacy fields', asy
     };
     vm.runInNewContext(sharedLayersSource.slice(0, sharedLayersSource.indexOf("document.getElementById('shareLink')")), context);
     await context.loadSharedLayers();
-    assert.equal(calls[0].url, '/carregar.php');
+    assert.equal(calls[0].url, 'php/endpoints/drawing-load.php');
     const body = new URLSearchParams(calls[0].options.body);
     assert.equal(body.get('plan_name'), name);
     assert.equal(body.get('usuario'), name);
     assert.deepEqual(added, [name]);
+});
+
+test('sharing links targets the current installation and retains the map fragment', async () => {
+    for (const href of ['https://example.test/', 'https://example.test/PlanMilT/',
+        'https://example.test/PlanMilT/index.html?old=1#12/-21/-51']) {
+        let handler;
+        const alerts = [];
+        const context = {
+            URL, URLSearchParams, console,
+            window: { location: new URL(href), PlanMilT: {} },
+            document: {
+                addEventListener() {},
+                getElementById() { return { addEventListener(name, callback) { handler = callback; } }; }
+            },
+            Swal: { fire(options) {
+                alerts.push(options);
+                return Promise.resolve(alerts.length === 1
+                    ? { value: { planNames: ['São João & Norte'], images: ['1', '2'] } }
+                    : { isConfirmed: false });
+            } }
+        };
+        vm.runInNewContext(sharedLayersSource, context);
+        await handler();
+        const generated = new URL(alerts[1].html.match(/value="([^"]+)"/)[1]);
+        assert.equal(generated.origin, new URL(href).origin);
+        assert.equal(generated.pathname, new URL('.', href).pathname);
+        assert.equal(generated.searchParams.get('camada'), 'São João & Norte');
+        assert.equal(generated.searchParams.get('calco'), '1,2');
+        assert.equal(generated.hash, new URL(href).hash);
+        assert.equal(generated.searchParams.has('old'), false);
+    }
 });
 
 function setup(ready = Promise.resolve()) {
@@ -194,6 +225,7 @@ test('successful planning suggestion saves enter recent list; failed ones do not
     assert.equal(fixture.alerts[0].title, '<i class="fas fa-save" aria-hidden="true"></i> Salvar planejamento');
     assert.match(fixture.alerts[0].html, /placeholder="Nome do planejamento"/);
     const request = fixture.getRequest();
+    assert.equal(request.url, 'php/endpoints/drawing-save.php');
     assert.equal(request.data.plan_name, 'teste');
     assert.equal(request.data.usuario, 'teste');
     request.success('Senha incorreta');

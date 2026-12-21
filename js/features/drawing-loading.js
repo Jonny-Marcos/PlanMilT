@@ -37,7 +37,7 @@
                 try {
                     let geoJsonData = localData;
                     if (!localData) {
-                        const response = await window.PlanMilT.apiClient.request("/carregar.php", {
+                        const response = await window.PlanMilT.apiClient.request("php/endpoints/drawing-load.php", {
                             method: "POST",
                             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
                             body: `plan_name=${encodeURIComponent(planName)}&usuario=${encodeURIComponent(planName)}&link=${encodeURIComponent(diretorio)}`

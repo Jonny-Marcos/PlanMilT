@@ -26,7 +26,7 @@
 
                     for (const layerName of selectedLayers) {
                         try {
-                            const response = await window.PlanMilT.apiClient.request("/carregar.php", {
+                            const response = await window.PlanMilT.apiClient.request("php/endpoints/drawing-load.php", {
                                 method: "POST",
                                 headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
                                 body: `plan_name=${encodeURIComponent(layerName)}&usuario=${encodeURIComponent(layerName)}`
@@ -799,7 +799,7 @@
                         var fullURL = wmsURL + paramsString;
 
                         // Codifica a URL completa e a passa para o proxy.php
-                        var proxyURL = '/proxy.php?url=' + encodeURIComponent(fullURL);
+                        var proxyURL = 'proxy.php?url=' + encodeURIComponent(fullURL);
 
                         window.PlanMilT.apiClient.request(proxyURL)
                             .then(function(response) {

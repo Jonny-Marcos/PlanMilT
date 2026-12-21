@@ -247,7 +247,7 @@ ${topics.map((topic, index) => `<section class="help-content" id="helpPanel-${to
                             // Envio dos dados via AJAX usando jQuery
                             $.ajax({
                                 type: "POST",
-                                url: "/salvar.php",
+                                url: "php/endpoints/drawing-save.php",
                                 data: data,
                                 success: function(response) {
                                     if (response.includes('Desenho atualizado com sucesso!') || response.includes('Desenho salvo com sucesso!')) {

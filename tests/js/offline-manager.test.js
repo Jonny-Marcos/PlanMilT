@@ -21,7 +21,7 @@ function loadManager(options = {}) {
         },
         caches: options.caches || {},
         document: options.document,
-        location: { pathname: '/planmilt/', href: 'https://example.test/planmilt/' },
+        location: options.location || { pathname: '/planmilt/', href: 'https://example.test/planmilt/' },
         localStorage: options.localStorage || { getItem() { return null; }, setItem() {} },
         navigator: options.navigator || {},
         URL, Response, MessageChannel: options.MessageChannel,
@@ -30,6 +30,74 @@ function loadManager(options = {}) {
     vm.runInNewContext(source, context);
     return context.window.PlanMilT.offlineManager;
 }
+
+test('offline manifests merge the directory and index.html keys without resurrecting deleted packages', async () => {
+    const makePackage = id => ({
+        id, cacheName: `planmilt-offline-package-v1:${id}`, sources: ['OpenTopo'], tileCount: 1,
+        bounds: { south: 0.1, west: 0.1, north: 0.9, east: 0.9 }, minZoom: 8, maxZoom: 8
+    });
+    for (const pathname of ['/planmilt/', '/planmilt/index.html', '/nested/app/index.html', '/index.html', '/']) {
+        const url = new URL(pathname, 'https://example.test');
+        const directory = new URL('.', url).pathname;
+        const key = `planmilt.offline-packages.v1:${directory}`;
+        const legacyKey = `${key}index.html`;
+        const entries = new Map([
+            [key, JSON.stringify([makePackage('1-first')])],
+            [legacyKey, JSON.stringify([makePackage('1-first'), makePackage('2-second')])],
+            ['planmilt.offline-packages.v1:/other/', JSON.stringify([makePackage('3-other')])]
+        ]);
+        const storage = {
+            getItem(name) { return entries.get(name) ?? null; },
+            setItem(name, value) { entries.set(name, value); },
+            removeItem(name) { entries.delete(name); }
+        };
+        const manager = loadManager({
+            location: { pathname, href: url.href }, localStorage: storage,
+            caches: { async keys() { return []; } }
+        });
+        const read = () => manager.getCachedTerrain({ south: 0.1, west: 0.1, north: 0.9, east: 0.9 });
+        await assert.rejects(read(), /Não há grades SRTM/);
+        assert.deepEqual(JSON.parse(entries.get(key)).map(item => item.id), ['1-first', '2-second']);
+        assert.equal(entries.has(legacyKey), false);
+        entries.set(key, JSON.stringify([makePackage('1-first')]));
+        await assert.rejects(read(), /Não há grades SRTM/);
+        assert.deepEqual(JSON.parse(entries.get(key)).map(item => item.id), ['1-first']);
+        assert.equal(JSON.parse(entries.get('planmilt.offline-packages.v1:/other/'))[0].id, '3-other');
+    }
+});
+
+test('offline manifest migration preserves both keys on conflicts or storage failures', async () => {
+    const item = {
+        id: '1-first', cacheName: 'planmilt-offline-package-v1:1-first', sources: ['OpenTopo'], tileCount: 1,
+        bounds: { south: 0.1, west: 0.1, north: 0.9, east: 0.9 }, minZoom: 8, maxZoom: 8
+    };
+    const key = 'planmilt.offline-packages.v1:/planmilt/';
+    const legacyKey = `${key}index.html`;
+    for (const failure of ['conflict', 'invalid', 'write', 'remove']) {
+        const original = JSON.stringify([item]);
+        const legacy = failure === 'conflict' ? JSON.stringify([{ ...item, tileCount: 2 }])
+            : failure === 'invalid' ? '{"invalid":true}' : JSON.stringify([item]);
+        const entries = new Map([[key, original], [legacyKey, legacy]]);
+        const storage = {
+            getItem(name) { return entries.get(name) ?? null; },
+            setItem(name, value) {
+                if (failure === 'write') throw new Error('Falha ao gravar');
+                entries.set(name, value);
+            },
+            removeItem(name) {
+                if (failure === 'remove') throw new Error('Falha ao remover');
+                entries.delete(name);
+            }
+        };
+        const manager = loadManager({ localStorage: storage, caches: { async keys() { return []; } } });
+        await assert.rejects(
+            manager.getCachedTerrain({ south: 0.1, west: 0.1, north: 0.9, east: 0.9 }),
+            /conflitantes|formato inválido|Falha ao gravar|Falha ao remover/
+        );
+        assert.equal(entries.get(key), original);
+        assert.equal(entries.get(legacyKey), legacy);
+    }
+});
 
 async function cachePackageWithWorker(fetchImplementation) {
     const listeners = new Map();
@@ -374,7 +442,7 @@ test('cached terrain rebuilds an offline elevation grid from package SRTM sample
     const manager = loadManager({
         caches: cacheStorage,
         debugLogger: { log(event, details) { debugEvents.push({ event, details }); } },
-        localStorage: { getItem() { return JSON.stringify([packageItem]); }, setItem() {} }
+        localStorage: { getItem(key) { return key.endsWith('index.html') ? null : JSON.stringify([packageItem]); }, setItem() {} }
     });
 
     const terrain = await manager.getCachedTerrain(packageItem.bounds, 3, 3);
@@ -419,7 +487,7 @@ test('samples full-resolution HGT files from offline packages without network', 
     const manager = loadManager({
         caches: { async keys() { return ['planmilt-offline-terrain-v1:1-radio']; }, async open() { return cache; } },
         navigator: { onLine: false },
-        localStorage: { getItem() { return JSON.stringify([item]); }, setItem() {} }
+        localStorage: { getItem(key) { return key.endsWith('index.html') ? null : JSON.stringify([item]); }, setItem() {} }
     });
     const result = await manager.getCachedElevationProfile([{ latitude: -21.5, longitude: -51.5 }]);
     assert.equal(result[0].elevation, -123);
@@ -447,7 +515,7 @@ test('provided package bounds cover S22 tiles but not a radio point in S30W054',
     };
     const manager = loadManager({
         caches, navigator: { onLine: false },
-        localStorage: { getItem() { return JSON.stringify([packageItem]); }, setItem() {} }
+        localStorage: { getItem(key) { return key.endsWith('index.html') ? null : JSON.stringify([packageItem]); }, setItem() {} }
     });
     assert.deepEqual(Array.from(manager.getSrtmTileNames(bounds)), tiles);
     const terrain = await manager.getCachedTerrain(bounds, 3, 3);
@@ -497,7 +565,7 @@ test('package area action centers the map at the package maximum zoom', async ()
     };
     const manager = loadManager({
         caches, navigator, document, addEventListener() {},
-        localStorage: { getItem() { return JSON.stringify([item]); }, setItem() {} }
+        localStorage: { getItem(key) { return key.endsWith('index.html') ? null : JSON.stringify([item]); }, setItem() {} }
     });
     const controller = manager.attach({
         map, leaflet: { tileLayer() { return {}; } }, layerRegistry: {}, layerControl: {},
@@ -589,7 +657,7 @@ test('opening the package manager uses the current viewport for SRTM downloads',
     const manager = loadManager({
         caches, navigator, document, MessageChannel: FakeMessageChannel, addEventListener() {},
         localStorage: {
-            getItem() { return stored; },
+            getItem(key) { return key.endsWith('index.html') ? null : stored; },
             setItem(key, value) { stored = value; resolveSaved(); }
         }
     });
@@ -667,7 +735,7 @@ test('prepares an existing package from server HGT and reads the resulting grid 
     const browserNavigator = { onLine: true };
     const manager = loadManager({
         caches, navigator: browserNavigator,
-        localStorage: { getItem() { return stored; }, setItem(key, value) { stored = value; } }
+        localStorage: { getItem(key) { return key.endsWith('index.html') ? null : stored; }, setItem(key, value) { stored = value; } }
     });
     const calls = [];
     const client = { async request(url, options) {
@@ -719,7 +787,7 @@ test('preparing existing terrain reports missing HGT without overwriting cached 
     };
     const manager = loadManager({
         caches, navigator: { onLine: true },
-        localStorage: { getItem() { return stored; }, setItem(key, value) { stored = value; } }
+        localStorage: { getItem(key) { return key.endsWith('index.html') ? null : stored; }, setItem(key, value) { stored = value; } }
     });
     const result = await manager.preparePackageTerrain('1-old', { async request() {
         return { ok: true, async json() { return { elevations: [], missingTiles: ['N00E000.HGT'] }; } };
@@ -757,7 +825,7 @@ test('automatically repairs SRTM packages once and reuses their cached HGT and g
     const browserNavigator = { onLine: true };
     const manager = loadManager({
         caches, navigator: browserNavigator,
-        localStorage: { getItem() { return stored; }, setItem(key, value) { stored = value; } }
+        localStorage: { getItem(key) { return key.endsWith('index.html') ? null : stored; }, setItem(key, value) { stored = value; } }
     });
     let serverHasHgt = false;
     const calls = [];
@@ -801,7 +869,7 @@ test('automatic terrain preparation stops requesting data when connectivity is l
     const manager = loadManager({
         navigator,
         caches: { async open() { return { async match() { return undefined; } }; } },
-        localStorage: { getItem() { return stored; }, setItem(key, value) { stored = value; } }
+        localStorage: { getItem(key) { return key.endsWith('index.html') ? null : stored; }, setItem(key, value) { stored = value; } }
     });
     const calls = [];
     const results = await manager.preparePendingTerrain({ async request(url) {
@@ -845,7 +913,7 @@ test('manager automatically prepares existing SRTM packages after reconnecting',
             if (!listeners.has(name)) listeners.set(name, []);
             listeners.get(name).push(callback);
         },
-        localStorage: { getItem() { return stored; }, setItem(key, value) { stored = value; } }
+        localStorage: { getItem(key) { return key.endsWith('index.html') ? null : stored; }, setItem(key, value) { stored = value; } }
     });
     const calls = [];
     const client = { async request(url) {
@@ -897,7 +965,7 @@ test('cached terrain reports missing HGT tiles while preserving available sample
     };
     const manager = loadManager({
         caches,
-        localStorage: { getItem() { return JSON.stringify([packageItem]); }, setItem() {} }
+        localStorage: { getItem(key) { return key.endsWith('index.html') ? null : JSON.stringify([packageItem]); }, setItem() {} }
     });
 
     const terrain = await manager.getCachedTerrain(packageItem.bounds, 3, 3);

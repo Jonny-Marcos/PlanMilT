@@ -51,6 +51,21 @@ test('icon controls are no longer permanently displayed on the toolbar', () => {
     assert.doesNotMatch(main, /id="(?:iconPreview|iconSelectorToggle|createMilitarySymbol)"/);
 });
 
+test('selector displays and selects catalog icons in a subdirectory', () => {
+    const path = '/PlanMilT/symbols/friend/bda-inf-mtz.svg';
+    let selected;
+    const browser = window.PlanMilT.iconSelector.createBrowser([path], {
+        onSelectIcon(key, url) { selected = { key, url }; },
+        onSelectSymbol() {}
+    });
+    browser.children[1].children[1].click();
+    browser.children[2].children[0].click();
+    const icon = browser.children[3].children[0];
+    assert.equal(icon.children[0].src, path);
+    icon.click();
+    assert.deepEqual(selected, { key: 'friend/bda-inf-mtz', url: path });
+});
+
 test('marker icon workflow selects, reuses, creates and cancels without losing the previous choice', async () => {
     const previousBody = document.body;
     const previousMilitary = window.PlanMilT.militarySymbols;

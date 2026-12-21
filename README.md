@@ -26,7 +26,7 @@ Com um mapa interativo, é possível desenhar, medir distâncias e áreas, organ
 3. Permita ao usuário do Apache ler a aplicação e gravar no banco SQLite `bd.db`, em seu diretório e em `SRTM3/`. Não conceda escrita em todo o projeto.
 4. Abra a aplicação pelo endereço configurado e acesse `admin.php` para administrar a instalação. Em uma instalação com a senha inicial `12345678`, altere-a no painel.
 
-O banco existente é preservado e atualizado por migrações na primeira conexão. **Faça um backup consistente do SQLite antes de atualizar** e mantenha cópias de segurança dos dados necessários. Em instalações em subdiretório, os caminhos legados absolutos de salvar e carregar acessam a raiz da origem e podem usar outro banco: consulte a [referência detalhada](REFERENCE.md) antes de configurar o servidor.
+O banco existente é preservado e atualizado por migrações na primeira conexão. **Faça um backup consistente do SQLite antes de atualizar** e mantenha cópias de segurança dos dados necessários. Em instalações em subdiretório que antes usavam os endpoints da raiz, salvar e carregar passam a usar o banco configurado para a própria instalação; dados antigos não são copiados automaticamente. Consulte a [referência detalhada](REFERENCE.md) antes de atualizar.
 
 O GitHub Pages não é suportado: a aplicação precisa de PHP e SQLite no servidor.
 
@@ -86,7 +86,7 @@ Its interactive map supports drawings, distance and area measurements, layers an
 3. Allow the Apache user to read the application and write to the SQLite database `bd.db`, its containing directory, and `SRTM3/`. Do not grant write access to the entire project.
 4. Open the configured application address and use `admin.php` to administer the installation. If the initial password is `12345678`, change it in the panel.
 
-The existing database is preserved and updated by migrations on the first connection. **Make a consistent SQLite backup before upgrading** and keep backups of necessary data. In subdirectory installations, the absolute legacy save and load paths access the origin root and may use a different database: see the [detailed reference](REFERENCE.md) before configuring the server.
+The existing database is preserved and updated by migrations on the first connection. **Make a consistent SQLite backup before upgrading** and keep backups of necessary data. Subdirectory installations that previously used root endpoints now save and load from the database configured for the installation; existing data is not copied automatically. See the [detailed reference](REFERENCE.md) before upgrading.
 
 GitHub Pages is not supported: the application requires PHP and SQLite on the server.
 

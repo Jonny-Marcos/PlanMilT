@@ -128,6 +128,19 @@ test('line task form uses icon paths returned by the shared API client', async (
     assert.match(html, /minDistanceBetweenLines/);
 });
 
+test('task icon labels use the affiliation for root and subdirectory URLs', async () => {
+    const icons = ['/symbols/friend/alpha.svg', '/PlanMilT/symbols/enemy/bravo.svg', 'symbols/c2/com.svg'];
+    const { module } = createParametersModule({ icons });
+    for (const task of ['findHighestPoint', 'drawLinesBetweenIcons', 'connectDifferentIcons',
+        'drawCoverageArea', 'verifyRadioLinks', 'checkRouteCommunication', 'suggestRepeaterPositions',
+        'compareRadioPresets']) {
+        const html = await module.getHtml(task, {});
+        for (const label of ['friend/alpha', 'enemy/bravo', 'c2/com']) {
+            assert.match(html, new RegExp(`>\\s*${label}\\s*<`), `${task}: ${label}`);
+        }
+    }
+});
+
 test('radio-link task renders reusable presets and preserves its selected values', async () => {
     const icons = ['symbols/friend/alpha.svg', 'symbols/enemy/bravo.svg'];
     const radioPresets = [

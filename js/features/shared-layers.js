@@ -45,7 +45,7 @@
 
                 try {
                     for (const camada of camadas) {
-                        const response = await window.PlanMilT.apiClient.request("/carregar.php", {
+                        const response = await window.PlanMilT.apiClient.request("php/endpoints/drawing-load.php", {
                             method: "POST",
                             headers: {
                                 'Content-Type': 'application/x-www-form-urlencoded',
@@ -237,7 +237,7 @@
                     const urlFragment = window.location.hash || '';
 
                     // Construir a URL no formato desejado com o fragmento no final
-                    const novaURL = `https://aescoladatatica.fun/?calco=${calcoValue}&camada=${camadasParam}${urlFragment}`;
+                    const novaURL = `${new URL('.', window.location.href).href}?calco=${encodeURIComponent(calcoValue)}&camada=${camadasParam}${urlFragment}`;
 
 
                     // Exibe o link gerado

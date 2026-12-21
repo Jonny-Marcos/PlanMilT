@@ -59,6 +59,16 @@ window.PlanMilT.taskParameters = Object.freeze({
                 }
 
                 /**
+                 * Identifica a afiliação independentemente do caminho de instalação.
+                 * @param {string} icon - Caminho do ícone.
+                 * @returns {string} Nome do diretório do ícone.
+                 */
+                function getIconDirectory(icon) {
+                    const parts = icon.split('/');
+                    return parts[parts.length - 2] || '';
+                }
+
+                /**
                  * Gera opções HTML para os ícones e mantém a escolha atual.
                  * @param {Array<string>} icons - Caminhos dos ícones.
                  * @param {string} selectedIcon - Caminho atualmente selecionado.
@@ -67,7 +77,7 @@ window.PlanMilT.taskParameters = Object.freeze({
                 function getRadioTaskIconOptions(icons, selectedIcon) {
                     return icons.map(icon => {
                         const fileName = icon.substring(icon.lastIndexOf('/') + 1).split('.')[0];
-                        const label = `${icon.split('/')[2]}/${fileName}`;
+                        const label = `${getIconDirectory(icon)}/${fileName}`;
                         return `<option value="${escapeHtml(icon)}" ${selectedIcon === icon ? 'selected' : ''}>${escapeHtml(label)}</option>`;
                     }).join('');
                 }
@@ -220,7 +230,7 @@ ${preset.label}
                             select.innerHTML = icons.length > 0
                                 ? icons.map(([icon, count], index) => {
                                     const fileName = icon.substring(icon.lastIndexOf('/') + 1).split('.')[0];
-                                    const name = icon.startsWith('data:image/') ? `Ícone ${index + 1}` : `${icon.split('/')[2]}/${fileName}`;
+                                    const name = icon.startsWith('data:image/') ? `Ícone ${index + 1}` : `${getIconDirectory(icon)}/${fileName}`;
                                     const label = `${name} (${count} ${count === 1 ? 'disponível' : 'disponíveis'})`;
                                     return `<option value="${escapeHtml(icon)}" ${selectedValues.includes(icon) ? 'selected' : ''}>${escapeHtml(label)}</option>`;
                                 }).join('')
@@ -297,7 +307,7 @@ ${text}
                                 const iconName = iconNameWithExtension.split('.')[0];
                                 iconOptionsHtmlFind += `
 <option value="${icon}" ${existingParameters.iconType === icon ? 'selected' : ''}>
-${icon.split('/')[2]}/${iconName}
+${getIconDirectory(icon)}/${iconName}
             </option>
 `;
                             });
@@ -438,7 +448,7 @@ ${text}
                                 const iconName = iconNameWithExtension.split('.')[0];
                                 iconOptionsHtmlLines += `
 <option value="${icon}" ${existingParameters.iconType === icon ? 'selected' : ''}>
-${icon.split('/')[2]}/${iconName}
+${getIconDirectory(icon)}/${iconName}
             </option>
 `;
                             });
@@ -523,12 +533,12 @@ ${text}
                                 const iconName = iconNameWithExtension.split('.')[0];
                                 iconOptionsHtmlConnect1 += `
 <option value="${icon}" ${existingParameters.iconType1 === icon ? 'selected' : ''}>
-${icon.split('/')[2]}/${iconName}
+${getIconDirectory(icon)}/${iconName}
             </option>
 `;
                                 iconOptionsHtmlConnect2 += `
 <option value="${icon}" ${existingParameters.iconType2 === icon ? 'selected' : ''}>
-${icon.split('/')[2]}/${iconName}
+${getIconDirectory(icon)}/${iconName}
             </option>
 `;
                             });
@@ -648,14 +658,14 @@ ${text}
                                 try{
                                     iconTypesToCoverOptions += `
 <option value="${icon}" ${existingParameters.iconTypesToCover.includes(icon) ? 'selected' : ''}>
-${icon.split('/')[2]}/${iconName}
+${getIconDirectory(icon)}/${iconName}
             </option>
 
 `;
                                 } catch (e) {
                                     iconTypesToCoverOptions += `
 <option value="${icon}">
-${icon.split('/')[2]}/${iconName}
+${getIconDirectory(icon)}/${iconName}
             </option>
 
 `;
@@ -718,7 +728,7 @@ ${iconTypesToCoverOptions}
 
                             const makeIconOptions = selectedIcon => iconList.map(icon => {
                                 const name = icon.substring(icon.lastIndexOf('/') + 1).split('.')[0];
-                                const label = `${icon.split('/')[2]}/${name}`;
+                                const label = `${getIconDirectory(icon)}/${name}`;
                                 return `<option value="${icon}" ${selectedIcon === icon ? 'selected' : ''}>${label}</option>`;
                             }).join('');
                             const presets = radioPresets.filter(preset => preset && preset.id && preset.label);
@@ -774,7 +784,7 @@ ${getAntennaHeightField('linkAntennaHeight', existingParameters)}
                                 [existingParameters.iconType1, existingParameters.iconType2].filter(Boolean);
                             const repeaterTargetOptions = icons.map(icon => {
                                 const fileName = icon.substring(icon.lastIndexOf('/') + 1).split('.')[0];
-                                const label = `${icon.split('/')[2]}/${fileName}`;
+                                const label = `${getIconDirectory(icon)}/${fileName}`;
                                 return `<option value="${escapeHtml(icon)}" ${targetIconSelection.includes(icon) ? 'selected' : ''}>${escapeHtml(label)}</option>`;
                             }).join('');
                             const presetOptions = getRadioTaskPresetOptions(existingParameters.radioPreset);
