@@ -148,6 +148,10 @@ test('manual coverage form offers the three scenarios and validates supported fr
         assert.equal(form.cancelButtonColor, '#6c757d');
         assert.equal(form.reverseButtons, true);
         assert.match(form.html, /class="rf-section-title"><i class="fas fa-sliders-h"/);
+        assert.match(form.html, /\.rf-form \{[\s\S]*display: grid;[\s\S]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
+        assert.doesNotMatch(form.html, /\.rf-form \{[^}]*overflow-y:\s*auto/s);
+        assert.match(form.html, /@media \(max-width: 760px\)/);
+        assert.match(form.html, /@media \(max-height: 620px\)/);
         assert.match(form.html, /class="rf-field" id="rfPenetrationField">[\s\S]*Penetração\/difração/);
         assert.match(form.html, /class="rf-action-button rf-action-button-destructive"/);
         assert.match(form.html, /class="rf-action-button rf-action-button-neutral"/);

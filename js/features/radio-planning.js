@@ -62,20 +62,26 @@ window.PlanMilT.radioPlanning = Object.freeze({
                                     overflow-x: hidden;
                                 }
                                 .swal2-popup.radio-planning-modal .rf-form {
-                                    max-height: min(64vh, 560px);
-                                    overflow-y: auto;
+                                    display: grid;
+                                    grid-template-columns: repeat(2, minmax(0, 1fr));
+                                    gap: 12px 16px;
                                     padding: 2px;
                                     color: #263238;
                                     font-size: 14px;
                                     text-align: left;
                                 }
                                 .swal2-popup.radio-planning-modal .rf-section {
-                                    margin: 0 0 16px;
-                                    padding: 0 0 14px;
+                                    min-width: 0;
+                                    margin: 0;
+                                    padding: 0 0 10px;
                                     border-bottom: 1px solid #e1e5eb;
                                 }
+                                .swal2-popup.radio-planning-modal .rf-section-profile,
+                                .swal2-popup.radio-planning-modal .rf-section-radio,
+                                .swal2-popup.radio-planning-modal .rf-section-actions {
+                                    grid-column: 1 / -1;
+                                }
                                 .swal2-popup.radio-planning-modal .rf-section:last-child {
-                                    margin-bottom: 0;
                                     padding-bottom: 0;
                                     border-bottom: 0;
                                 }
@@ -97,6 +103,9 @@ window.PlanMilT.radioPlanning = Object.freeze({
                                     display: grid;
                                     grid-template-columns: repeat(2, minmax(0, 1fr));
                                     gap: 12px;
+                                }
+                                .swal2-popup.radio-planning-modal .rf-grid-radio {
+                                    grid-template-columns: repeat(3, minmax(0, 1fr));
                                 }
                                 .swal2-popup.radio-planning-modal .rf-field {
                                     min-width: 0;
@@ -170,22 +179,111 @@ window.PlanMilT.radioPlanning = Object.freeze({
                                 .swal2-popup.radio-planning-modal .rf-action-button-neutral:hover {
                                     background: #e8ebef;
                                 }
+                                @media (max-width: 760px) {
+                                    .swal2-popup.radio-planning-modal .rf-form {
+                                        grid-template-columns: minmax(0, 1fr);
+                                        gap: 8px;
+                                    }
+                                    .swal2-popup.radio-planning-modal .rf-section-profile,
+                                    .swal2-popup.radio-planning-modal .rf-section-radio,
+                                    .swal2-popup.radio-planning-modal .rf-section-actions {
+                                        grid-column: auto;
+                                    }
+                                    .swal2-popup.radio-planning-modal .rf-grid-radio {
+                                        grid-template-columns: repeat(2, minmax(0, 1fr));
+                                    }
+                                }
                                 @media (max-width: 560px) {
                                     .swal2-popup.radio-planning-modal {
-                                        padding: 16px !important;
+                                        padding: 12px !important;
                                     }
-                                    .swal2-popup.radio-planning-modal .rf-grid {
-                                        grid-template-columns: minmax(0, 1fr);
+                                    .swal2-popup.radio-planning-modal .rf-form {
+                                        gap: 6px;
+                                    }
+                                    .swal2-popup.radio-planning-modal .rf-section {
+                                        padding-bottom: 7px;
+                                    }
+                                    .swal2-popup.radio-planning-modal .rf-section-title {
+                                        margin-bottom: 6px;
+                                        font-size: 12px;
+                                    }
+                                    .swal2-popup.radio-planning-modal .rf-grid,
+                                    .swal2-popup.radio-planning-modal .rf-grid-radio {
+                                        gap: 8px;
+                                    }
+                                    .swal2-popup.radio-planning-modal .rf-field label {
+                                        margin-bottom: 3px;
+                                        font-size: 12px;
+                                    }
+                                    .swal2-popup.radio-planning-modal .rf-field input,
+                                    .swal2-popup.radio-planning-modal .rf-field select {
+                                        height: 36px;
+                                        padding: 5px 7px;
                                     }
                                     .swal2-popup.radio-planning-modal .rf-action-button {
-                                        flex-basis: 100%;
+                                        flex-basis: 0;
+                                        min-height: 36px;
+                                        padding: 6px 8px;
+                                        font-size: 12px;
+                                    }
+                                }
+                                @media (max-height: 760px) {
+                                    .swal2-popup.radio-planning-modal .rf-form {
+                                        gap: 8px 12px;
+                                    }
+                                    .swal2-popup.radio-planning-modal .rf-section {
+                                        padding-bottom: 7px;
+                                    }
+                                    .swal2-popup.radio-planning-modal .rf-section-title {
+                                        margin-bottom: 6px;
+                                        font-size: 12px;
+                                    }
+                                    .swal2-popup.radio-planning-modal .rf-grid {
+                                        gap: 8px;
+                                    }
+                                    .swal2-popup.radio-planning-modal .rf-field label {
+                                        margin-bottom: 3px;
+                                        font-size: 12px;
+                                    }
+                                    .swal2-popup.radio-planning-modal .rf-field input,
+                                    .swal2-popup.radio-planning-modal .rf-field select {
+                                        height: 36px;
+                                    }
+                                    .swal2-popup.radio-planning-modal .rf-action-button {
+                                        min-height: 36px;
+                                    }
+                                }
+                                @media (max-height: 620px) {
+                                    .swal2-popup.radio-planning-modal {
+                                        padding: 12px !important;
+                                    }
+                                    .swal2-popup.radio-planning-modal .rf-form {
+                                        gap: 5px 10px;
+                                    }
+                                    .swal2-popup.radio-planning-modal .rf-section {
+                                        padding-bottom: 5px;
+                                    }
+                                    .swal2-popup.radio-planning-modal .rf-section-title {
+                                        margin-bottom: 4px;
+                                    }
+                                    .swal2-popup.radio-planning-modal .rf-grid {
+                                        gap: 5px;
+                                    }
+                                    .swal2-popup.radio-planning-modal .rf-field input,
+                                    .swal2-popup.radio-planning-modal .rf-field select {
+                                        height: 32px;
+                                        padding: 4px 6px;
+                                    }
+                                    .swal2-popup.radio-planning-modal .rf-action-button {
+                                        min-height: 32px;
+                                        padding: 4px 6px;
                                     }
                                 }
                             </style>
                             <div class="rf-form">
-                                <section class="rf-section">
+                                <section class="rf-section rf-section-profile">
                                     <h4 class="rf-section-title"><i class="fas fa-sliders-h" aria-hidden="true"></i> Perfil e modo da simulação</h4>
-                                    <div class="rf-grid">
+                                    <div class="rf-grid rf-grid-profile">
                                         <div class="rf-field">
                                             <label for="rfPreset">Perfil de rádio/visada</label>
                                             <select id="rfPreset">
@@ -208,9 +306,9 @@ window.PlanMilT.radioPlanning = Object.freeze({
                                     </div>
                                 </section>
 
-                                <section class="rf-section" id="rfSpecificOptions">
+                                <section class="rf-section rf-section-radio" id="rfSpecificOptions">
                                     <h4 class="rf-section-title"><i class="fas fa-broadcast-tower" aria-hidden="true"></i> Parâmetros de rádio</h4>
-                                    <div class="rf-grid">
+                                    <div class="rf-grid rf-grid-radio">
                                         <div class="rf-field">
                                             <label for="rfFreq">Frequência (MHz)</label>
                                             <input id="rfFreq" type="number" step="0.1" value="450">
@@ -242,7 +340,7 @@ window.PlanMilT.radioPlanning = Object.freeze({
                                     </div>
                                 </section>
 
-                                <section class="rf-section">
+                                <section class="rf-section rf-section-link">
                                     <h4 class="rf-section-title"><i class="fas fa-ruler-combined" aria-hidden="true"></i> Parâmetros do enlace</h4>
                                     <div class="rf-grid">
                                         <div class="rf-field">
@@ -256,7 +354,7 @@ window.PlanMilT.radioPlanning = Object.freeze({
                                     </div>
                                 </section>
 
-                                <section class="rf-section" id="colRadius">
+                                <section class="rf-section rf-section-coverage" id="colRadius">
                                     <h4 class="rf-section-title"><i class="fas fa-bullseye" aria-hidden="true"></i> Parâmetros da cobertura</h4>
                                     <div class="rf-grid">
                                         <div class="rf-field">
@@ -274,7 +372,7 @@ window.PlanMilT.radioPlanning = Object.freeze({
                                     </div>
                                 </section>
 
-                                <section class="rf-section">
+                                <section class="rf-section rf-section-actions">
                                     <h4 class="rf-section-title"><i class="fas fa-tools" aria-hidden="true"></i> Ações auxiliares</h4>
                                 <div class="rf-actions">
                                     <button type="button" id="btnClearRFLayers" class="rf-action-button rf-action-button-destructive"><i class="fas fa-trash" aria-hidden="true"></i> Limpar simulações anteriores</button>
