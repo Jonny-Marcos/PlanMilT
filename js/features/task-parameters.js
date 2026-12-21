@@ -129,8 +129,8 @@ window.PlanMilT.taskParameters = Object.freeze({
                  */
                 function getRadioTaskPresetOptions(selectedPreset) {
                     return radioPresets.map(preset => `
-<option value="${preset.id}" ${selectedPreset === preset.id || (!selectedPreset && preset.id === getDefaultRadioPreset()) ? 'selected' : ''}>
-${preset.label}
+<option value="${escapeHtml(preset.id)}" ${selectedPreset === preset.id || (!selectedPreset && preset.id === getDefaultRadioPreset()) ? 'selected' : ''}>
+${escapeHtml(preset.label)}
 </option>`).join('');
                 }
 
@@ -144,7 +144,7 @@ ${preset.label}
                     return `
 <div class="task-parameter-field">
 <label for="${inputId}"><i class="fas fa-arrows-alt-v" aria-hidden="true"></i> Altura comum das antenas (m):</label>
-<input id="${inputId}" class="swal2-input" type="number" min="0" step="0.1" value="${parameters.antennaHeight ?? getDefaultAntennaHeight()}">
+<input id="${inputId}" class="swal2-input" type="number" min="0" step="0.1" value="${escapeHtml(parameters.antennaHeight ?? getDefaultAntennaHeight())}">
 <small>A mesma altura será usada nas duas pontas do enlace e substituirá a altura definida pelo preset.</small>
 </div>`;
                 }
@@ -196,10 +196,7 @@ ${preset.label}
                             value: option.value,
                             label: option.textContent
                         }));
-                        const parsedOptions = options.length > 0 ? options : [
-                            ...String(select?.innerHTML || '').matchAll(/<option value="([^"]*)"[^>]*>(.*?)<\/option>/gs)
-                        ].map(match => ({ value: match[1], label: match[2].replace(/<[^>]*>/g, '') }));
-                        return [selector, parsedOptions];
+                        return [selector, options];
                     }));
 
                     const refreshIconOptions = () => {
@@ -220,7 +217,7 @@ ${preset.label}
                                     selectedValues.push(catalogOptions[0].value);
                                 }
                                 select.innerHTML = catalogOptions.map(option =>
-                                    `<option value="${escapeHtml(option.value)}" ${selectedValues.includes(option.value) ? 'selected' : ''}>${option.label}</option>`
+                                    `<option value="${escapeHtml(option.value)}" ${selectedValues.includes(option.value) ? 'selected' : ''}>${escapeHtml(option.label)}</option>`
                                 ).join('');
                                 continue;
                             }
@@ -306,8 +303,8 @@ ${text}
                                 const iconNameWithExtension = icon.substring(icon.lastIndexOf('/') + 1);
                                 const iconName = iconNameWithExtension.split('.')[0];
                                 iconOptionsHtmlFind += `
-<option value="${icon}" ${existingParameters.iconType === icon ? 'selected' : ''}>
-${getIconDirectory(icon)}/${iconName}
+<option value="${escapeHtml(icon)}" ${existingParameters.iconType === icon ? 'selected' : ''}>
+${escapeHtml(`${getIconDirectory(icon)}/${iconName}`)}
             </option>
 `;
                             });
@@ -319,13 +316,13 @@ ${getIconDirectory(icon)}/${iconName}
 <label for="numberOfNewIcons" style="flex: 0 0 40%; display: flex; align-items: center; font-weight: bold; font-size: 14px;">
 <i class="fas fa-plus-square" style="margin-right: 8px;"></i> Quantos Novos Ícones Deseja Colocar:
             </label>
-<input id="numberOfNewIcons" class="swal2-input" type="number" min="1" value="${existingParameters.numberOfNewIcons || 1}" style="flex: 1; margin-left: 10px; padding: 5px; border-radius: 4px;">
+<input id="numberOfNewIcons" class="swal2-input" type="number" min="1" value="${escapeHtml(existingParameters.numberOfNewIcons || 1)}" style="flex: 1; margin-left: 10px; padding: 5px; border-radius: 4px;">
             </div>
 <div class="form-group" style="display: flex; align-items: center; margin-bottom: 20px;">
 <label for="maxDistanceBetweenNewIcons" style="flex: 0 0 40%; display: flex; align-items: center; font-weight: bold; font-size: 14px;">
 <i class="fas fa-ruler-combined" style="margin-right: 8px;"></i> Distância Máxima entre Novos Ícones (km):
             </label>
-<input id="maxDistanceBetweenNewIcons" class="swal2-input" type="number" min="0" step="0.1" value="${existingParameters.maxDistanceBetweenNewIcons || 1}" style="flex: 1; margin-left: 10px; padding: 5px; border-radius: 4px;">
+<input id="maxDistanceBetweenNewIcons" class="swal2-input" type="number" min="0" step="0.1" value="${escapeHtml(existingParameters.maxDistanceBetweenNewIcons || 1)}" style="flex: 1; margin-left: 10px; padding: 5px; border-radius: 4px;">
             </div>
 `;
 
@@ -340,13 +337,13 @@ ${layerSelectHtmlFind}
 onchange="document.getElementById('iconTypeImage').src = this.value">
 ${iconOptionsHtmlFind}
             </select>
-<img id="iconTypeImage" src="${existingParameters.iconType || iconListFind[0]}" alt="Ícone Selecionado" style="width: 24px; height: 24px; margin-left: 10px;">
+<img id="iconTypeImage" src="${escapeHtml(existingParameters.iconType || iconListFind[0])}" alt="Ícone Selecionado" style="width: 24px; height: 24px; margin-left: 10px;">
             </div>
 <div class="form-group" style="display: flex; align-items: center; margin-bottom: 15px;">
 <label for="maxDistance" style="flex: 0 0 40%; display: flex; align-items: center; font-weight: bold; font-size: 14px;">
 <i class="fas fa-ruler-horizontal" style="margin-right: 8px;"></i> Distância Máxima (km):
             </label>
-<input id="maxDistance" class="swal2-input" type="number" value="${existingParameters.maxDistance || 10}" style="flex: 1; margin-left: 10px; padding: 5px; border-radius: 4px;">
+<input id="maxDistance" class="swal2-input" type="number" value="${escapeHtml(existingParameters.maxDistance || 10)}" style="flex: 1; margin-left: 10px; padding: 5px; border-radius: 4px;">
             </div>
 <div class="form-group" style="display: flex; align-items: center; margin-bottom: 15px;">
 <label for="iconToInsert" style="flex: 0 0 40%; display: flex; align-items: center; font-weight: bold; font-size: 14px;">
@@ -380,13 +377,13 @@ ${newIconFieldsHtmlFind}
 <label for="maxNumberOfIcons" style="flex: 0 0 40%; display: flex; align-items: center; font-weight: bold; font-size: 14px;">
 <i class="fas fa-hashtag" style="margin-right: 8px;"></i> Quantidade Máxima de Ícones a Inserir:
             </label>
-<input id="maxNumberOfIcons" class="swal2-input" type="number" min="1" value="${existingParameters.maxNumberOfIcons || 10}" style="flex: 1; margin-left: 10px; padding: 5px; border-radius: 4px;">
+<input id="maxNumberOfIcons" class="swal2-input" type="number" min="1" value="${escapeHtml(existingParameters.maxNumberOfIcons || 10)}" style="flex: 1; margin-left: 10px; padding: 5px; border-radius: 4px;">
             </div>
 <div class="form-group" style="display: flex; align-items: center; margin-bottom: 20px;">
 <label for="minDistanceBetweenIcons" style="flex: 0 0 40%; display: flex; align-items: center; font-weight: bold; font-size: 14px;">
 <i class="fas fa-ruler-combined" style="margin-right: 8px;"></i> Distância Mínima entre Ícones (m):
             </label>
-<input id="minDistanceBetweenIcons" class="swal2-input" type="number" min="0" step="1" value="${existingParameters.minDistanceBetweenIcons || 100}" style="flex: 1; margin-left: 10px; padding: 5px; border-radius: 4px;">
+<input id="minDistanceBetweenIcons" class="swal2-input" type="number" min="0" step="1" value="${escapeHtml(existingParameters.minDistanceBetweenIcons || 100)}" style="flex: 1; margin-left: 10px; padding: 5px; border-radius: 4px;">
             </div>
 `;
 
@@ -401,7 +398,7 @@ ${renderIconPickerField('iconToInsert', existingParameters.iconUrl || iconListPl
 <label for="criteria" style="flex: 0 0 40%; display: flex; align-items: center; font-weight: bold; font-size: 14px;">
 <i class="fas fa-balance-scale" style="margin-right: 8px;"></i> Critério (elevação mínima):
             </label>
-<input id="criteria" class="swal2-input" type="number" value="${existingParameters.criteria || 100}" style="flex: 1; margin-left: 10px; padding: 5px; border-radius: 4px;">
+<input id="criteria" class="swal2-input" type="number" value="${escapeHtml(existingParameters.criteria || 100)}" style="flex: 1; margin-left: 10px; padding: 5px; border-radius: 4px;">
             </div>
 ${newIconFieldsHtmlPlace}
 `;
@@ -447,8 +444,8 @@ ${text}
                                 const iconNameWithExtension = icon.substring(icon.lastIndexOf('/') + 1);
                                 const iconName = iconNameWithExtension.split('.')[0];
                                 iconOptionsHtmlLines += `
-<option value="${icon}" ${existingParameters.iconType === icon ? 'selected' : ''}>
-${getIconDirectory(icon)}/${iconName}
+<option value="${escapeHtml(icon)}" ${existingParameters.iconType === icon ? 'selected' : ''}>
+${escapeHtml(`${getIconDirectory(icon)}/${iconName}`)}
             </option>
 `;
                             });
@@ -459,13 +456,13 @@ ${getIconDirectory(icon)}/${iconName}
 <label for="maxConnectionsPerIcon" style="flex: 0 0 40%; display: flex; align-items: center; font-weight: bold; font-size: 14px;">
 <i class="fas fa-network-wired" style="margin-right: 8px;"></i> Quantidade Máxima de Ligações por Ícone:
             </label>
-<input id="maxConnectionsPerIcon" class="swal2-input" type="number" min="1" value="${existingParameters.maxConnectionsPerIcon || 3}" style="flex: 1; margin-left: 10px; padding: 5px; border-radius: 4px;">
+<input id="maxConnectionsPerIcon" class="swal2-input" type="number" min="1" value="${escapeHtml(existingParameters.maxConnectionsPerIcon || 3)}" style="flex: 1; margin-left: 10px; padding: 5px; border-radius: 4px;">
             </div>
 <div class="form-group" style="display: flex; align-items: center; margin-bottom: 20px;">
 <label for="minDistanceBetweenLines" style="flex: 0 0 40%; display: flex; align-items: center; font-weight: bold; font-size: 14px;">
 <i class="fas fa-ruler-combined" style="margin-right: 8px;"></i> Distância Mínima entre Ligações (m):
             </label>
-<input id="minDistanceBetweenLines" class="swal2-input" type="number" min="0" step="1" value="${existingParameters.minDistanceBetweenLines || 50}" style="flex: 1; margin-left: 10px; padding: 5px; border-radius: 4px;">
+<input id="minDistanceBetweenLines" class="swal2-input" type="number" min="0" step="1" value="${escapeHtml(existingParameters.minDistanceBetweenLines || 50)}" style="flex: 1; margin-left: 10px; padding: 5px; border-radius: 4px;">
             </div>
 `;
 
@@ -480,13 +477,13 @@ ${layerSelectHtmlLines}
 onchange="document.getElementById('iconTypeImage').src = this.value">
 ${iconOptionsHtmlLines}
             </select>
-<img id="iconTypeImage" src="${existingParameters.iconType || iconListLines[0]}" alt="Ícone Selecionado" style="width: 24px; height: 24px; margin-left: 10px;" onerror="this.src='symbols/default.svg'">
+<img id="iconTypeImage" src="${escapeHtml(existingParameters.iconType || iconListLines[0])}" alt="Ícone Selecionado" style="width: 24px; height: 24px; margin-left: 10px;" onerror="this.src='symbols/default.svg'">
             </div>
 <div class="form-group" style="display: flex; align-items: center; margin-bottom: 15px;">
 <label for="maxDistance" style="flex: 0 0 40%; display: flex; align-items: center; font-weight: bold; font-size: 14px;">
 <i class="fas fa-ruler-horizontal" style="margin-right: 8px;"></i> Distância Máxima entre Ícones (km):
             </label>
-<input id="maxDistance" class="swal2-input" type="number" value="${existingParameters.maxDistance || 10}" style="flex: 1; margin-left: 10px; padding: 5px; border-radius: 4px;">
+<input id="maxDistance" class="swal2-input" type="number" value="${escapeHtml(existingParameters.maxDistance || 10)}" style="flex: 1; margin-left: 10px; padding: 5px; border-radius: 4px;">
             </div>
 ${newLineFieldsHtml}
 `;
@@ -532,13 +529,13 @@ ${text}
                                 const iconNameWithExtension = icon.substring(icon.lastIndexOf('/') + 1);
                                 const iconName = iconNameWithExtension.split('.')[0];
                                 iconOptionsHtmlConnect1 += `
-<option value="${icon}" ${existingParameters.iconType1 === icon ? 'selected' : ''}>
-${getIconDirectory(icon)}/${iconName}
+<option value="${escapeHtml(icon)}" ${existingParameters.iconType1 === icon ? 'selected' : ''}>
+${escapeHtml(`${getIconDirectory(icon)}/${iconName}`)}
             </option>
 `;
                                 iconOptionsHtmlConnect2 += `
-<option value="${icon}" ${existingParameters.iconType2 === icon ? 'selected' : ''}>
-${getIconDirectory(icon)}/${iconName}
+<option value="${escapeHtml(icon)}" ${existingParameters.iconType2 === icon ? 'selected' : ''}>
+${escapeHtml(`${getIconDirectory(icon)}/${iconName}`)}
             </option>
 `;
                             });
@@ -547,15 +544,15 @@ ${getIconDirectory(icon)}/${iconName}
                             const newLineFieldsHtmlConnect = `
 <div class="form-group" style="display: flex; align-items: center; margin-bottom: 15px;">
 <label for="maxConnectionsSource" style="flex: 0 0 40%; display: flex; align-items: center; font-weight: bold; font-size: 14px;">
-<i class="fas fa-network-wired" style="margin-right: 8px;"></i> Máximo de conexões por Ícone Fonte (${existingParameters.iconType1 || ''}):
+<i class="fas fa-network-wired" style="margin-right: 8px;"></i> Máximo de conexões por Ícone Fonte (${escapeHtml(existingParameters.iconType1 || '')}):
             </label>
-<input id="maxConnectionsSource" class="swal2-input" type="number" value="${existingParameters.maxConnectionsSource || 2}" style="flex: 1; margin-left: 10px; padding: 5px; border-radius: 4px;">
+<input id="maxConnectionsSource" class="swal2-input" type="number" value="${escapeHtml(existingParameters.maxConnectionsSource || 2)}" style="flex: 1; margin-left: 10px; padding: 5px; border-radius: 4px;">
             </div>
 <div class="form-group" style="display: flex; align-items: center; margin-bottom: 15px;">
 <label for="maxConnectionsTarget" style="flex: 0 0 40%; display: flex; align-items: center; font-weight: bold; font-size: 14px;">
-<i class="fas fa-network-wired" style="margin-right: 8px;"></i> Máximo de conexões por Ícone Alvo (${existingParameters.iconType2 || ''}):
+<i class="fas fa-network-wired" style="margin-right: 8px;"></i> Máximo de conexões por Ícone Alvo (${escapeHtml(existingParameters.iconType2 || '')}):
             </label>
-<input id="maxConnectionsTarget" class="swal2-input" type="number" value="${existingParameters.maxConnectionsTarget || 8}" style="flex: 1; margin-left: 10px; padding: 5px; border-radius: 4px;">
+<input id="maxConnectionsTarget" class="swal2-input" type="number" value="${escapeHtml(existingParameters.maxConnectionsTarget || 8)}" style="flex: 1; margin-left: 10px; padding: 5px; border-radius: 4px;">
             </div>
 <div class="form-group" style="display: flex; align-items: center; margin-bottom: 20px;">
 <label for="connectionCriterion" style="flex: 0 0 40%; display: flex; align-items: center; font-weight: bold; font-size: 14px;">
@@ -585,7 +582,7 @@ ${layerSelectHtmlConnect}
 onchange="document.getElementById('iconType1Image').src = this.value">
 ${iconOptionsHtmlConnect1}
             </select>
-<img id="iconType1Image" src="${existingParameters.iconType1 || iconListConnect[0]}" alt="Ícone Selecionado 1" style="width: 24px; height: 24px; margin-left: 10px;" onerror="this.src='symbols/default.svg'">
+<img id="iconType1Image" src="${escapeHtml(existingParameters.iconType1 || iconListConnect[0])}" alt="Ícone Selecionado 1" style="width: 24px; height: 24px; margin-left: 10px;" onerror="this.src='symbols/default.svg'">
             </div>
 
 <!-- Select para o Segundo Tipo de Ícone com Imagem -->
@@ -597,7 +594,7 @@ ${iconOptionsHtmlConnect1}
 onchange="document.getElementById('iconType2Image').src = this.value">
 ${iconOptionsHtmlConnect2}
             </select>
-<img id="iconType2Image" src="${existingParameters.iconType2 || iconListConnect[0]}" alt="Ícone Selecionado 2" style="width: 24px; height: 24px; margin-left: 10px;" onerror="this.src='symbols/default.svg'">
+<img id="iconType2Image" src="${escapeHtml(existingParameters.iconType2 || iconListConnect[0])}" alt="Ícone Selecionado 2" style="width: 24px; height: 24px; margin-left: 10px;" onerror="this.src='symbols/default.svg'">
             </div>
 
 <!-- Input para Distância Máxima entre Ícones -->
@@ -605,7 +602,7 @@ ${iconOptionsHtmlConnect2}
 <label for="maxDistance" style="flex: 0 0 40%; display: flex; align-items: center; font-weight: bold; font-size: 14px;">
 <i class="fas fa-ruler-horizontal" style="margin-right: 8px;"></i> Distância Máxima entre Ícones (km):
             </label>
-<input id="maxDistance" class="swal2-input" type="number" value="${existingParameters.maxDistance || 10}" style="flex: 1; margin-left: 10px; padding: 5px; border-radius: 4px;">
+<input id="maxDistance" class="swal2-input" type="number" value="${escapeHtml(existingParameters.maxDistance || 10)}" style="flex: 1; margin-left: 10px; padding: 5px; border-radius: 4px;">
             </div>
 
 <!-- Inputs para Máximo de Conexões e Critério de Conexão -->
@@ -657,15 +654,15 @@ ${text}
                                 const iconName = iconNameWithExtension.split('.')[0];
                                 try{
                                     iconTypesToCoverOptions += `
-<option value="${icon}" ${existingParameters.iconTypesToCover.includes(icon) ? 'selected' : ''}>
-${getIconDirectory(icon)}/${iconName}
+<option value="${escapeHtml(icon)}" ${existingParameters.iconTypesToCover.includes(icon) ? 'selected' : ''}>
+${escapeHtml(`${getIconDirectory(icon)}/${iconName}`)}
             </option>
 
 `;
                                 } catch (e) {
                                     iconTypesToCoverOptions += `
-<option value="${icon}">
-${getIconDirectory(icon)}/${iconName}
+<option value="${escapeHtml(icon)}">
+${escapeHtml(`${getIconDirectory(icon)}/${iconName}`)}
             </option>
 
 `;
@@ -689,7 +686,7 @@ ${renderIconPickerField('iconToInsert', existingParameters.iconUrl || iconListCo
 <label for="radius" style="flex: 0 0 40%; display: flex; align-items: center; font-weight: bold; font-size: 14px;">
 <i class="fas fa-compass" style="margin-right: 8px;"></i> Raio da Cobertura (km):
             </label>
-<input id="radius" class="swal2-input" type="number" value="${existingParameters.radius || 10}" style="flex: 1; margin-left: 10px; padding: 5px; border-radius: 4px;">
+<input id="radius" class="swal2-input" type="number" value="${escapeHtml(existingParameters.radius || 10)}" style="flex: 1; margin-left: 10px; padding: 5px; border-radius: 4px;">
             </div>
 
 <!-- Select Múltiplo para Tipos de Ícones a Cobrir -->
@@ -729,12 +726,12 @@ ${iconTypesToCoverOptions}
                             const makeIconOptions = selectedIcon => iconList.map(icon => {
                                 const name = icon.substring(icon.lastIndexOf('/') + 1).split('.')[0];
                                 const label = `${getIconDirectory(icon)}/${name}`;
-                                return `<option value="${icon}" ${selectedIcon === icon ? 'selected' : ''}>${label}</option>`;
+                                return `<option value="${escapeHtml(icon)}" ${selectedIcon === icon ? 'selected' : ''}>${escapeHtml(label)}</option>`;
                             }).join('');
                             const presets = radioPresets.filter(preset => preset && preset.id && preset.label);
                             const presetOptions = presets.map(preset => `
-<option value="${preset.id}" ${existingParameters.radioPreset === preset.id || (!existingParameters.radioPreset && preset.id === getDefaultRadioPreset()) ? 'selected' : ''}>
-${preset.label}
+<option value="${escapeHtml(preset.id)}" ${existingParameters.radioPreset === preset.id || (!existingParameters.radioPreset && preset.id === getDefaultRadioPreset()) ? 'selected' : ''}>
+${escapeHtml(preset.label)}
 </option>`).join('');
 
                             return `
@@ -762,7 +759,7 @@ ${preset.label}
 ${getAntennaHeightField('linkAntennaHeight', existingParameters)}
 <div class="task-parameter-field">
 <label for="linkMaxDistance"><i class="fas fa-ruler-horizontal" aria-hidden="true"></i> Distância máxima entre unidades (km):</label>
-<input id="linkMaxDistance" class="swal2-input" type="number" min="0.1" step="0.1" value="${existingParameters.maxDistance || 20}">
+<input id="linkMaxDistance" class="swal2-input" type="number" min="0.1" step="0.1" value="${escapeHtml(existingParameters.maxDistance || 20)}">
 </div>
 </div>
 `;
@@ -809,11 +806,11 @@ ${getAntennaHeightField('linkAntennaHeight', existingParameters)}
 ${getAntennaHeightField('routeAntennaHeight', existingParameters)}
 <div class="task-parameter-field">
 <label for="routeRadioMaxDistance"><i class="fas fa-ruler-horizontal" aria-hidden="true"></i> Distância máxima estação-rota (km):</label>
-<input id="routeRadioMaxDistance" class="swal2-input" type="number" min="0.1" step="0.5" value="${existingParameters.maxDistance || 20}">
+<input id="routeRadioMaxDistance" class="swal2-input" type="number" min="0.1" step="0.5" value="${escapeHtml(existingParameters.maxDistance || 20)}">
 </div>
 <div class="task-parameter-field">
 <label for="routeRadioInterval"><i class="fas fa-grip-lines" aria-hidden="true"></i> Intervalo entre amostras (km):</label>
-<input id="routeRadioInterval" class="swal2-input" type="number" min="0.1" step="0.1" value="${existingParameters.sampleInterval || 2}">
+<input id="routeRadioInterval" class="swal2-input" type="number" min="0.1" step="0.1" value="${escapeHtml(existingParameters.sampleInterval || 2)}">
 </div>
 </div>
 `;
@@ -848,15 +845,15 @@ ${renderIconPickerField('repeaterIconUrl', existingParameters.repeaterIcon || ex
 ${getAntennaHeightField('repeaterAntennaHeight', existingParameters)}
 <div class="task-parameter-field">
 <label for="repeaterMaxDistance"><i class="fas fa-ruler-horizontal" aria-hidden="true"></i> Alcance máximo de cada enlace (km):</label>
-<input id="repeaterMaxDistance" class="swal2-input" type="number" min="0.1" step="0.5" value="${existingParameters.maxDistance || 20}">
+<input id="repeaterMaxDistance" class="swal2-input" type="number" min="0.1" step="0.5" value="${escapeHtml(existingParameters.maxDistance || 20)}">
 </div>
 <div class="task-parameter-field">
 <label for="repeaterMaxCount"><i class="fas fa-map-marker-alt" aria-hidden="true"></i> Máximo de repetidoras sugeridas (1–40):</label>
-<input id="repeaterMaxCount" class="swal2-input" type="number" min="1" max="40" step="1" value="${existingParameters.maxRepeaters ?? 10}">
+<input id="repeaterMaxCount" class="swal2-input" type="number" min="1" max="40" step="1" value="${escapeHtml(existingParameters.maxRepeaters ?? 10)}">
 </div>
 <div class="task-parameter-field">
 <label for="repeaterMinDistance"><i class="fas fa-arrows-alt-h" aria-hidden="true"></i> Distância mínima entre repetidoras (km; 0 desativa):</label>
-<input id="repeaterMinDistance" class="swal2-input" type="number" min="0" step="0.1" value="${existingParameters.minimumRepeaterDistanceKm ?? 0.5}">
+<input id="repeaterMinDistance" class="swal2-input" type="number" min="0" step="0.1" value="${escapeHtml(existingParameters.minimumRepeaterDistanceKm ?? 0.5)}">
 </div>
 </div>
 `;
@@ -881,7 +878,7 @@ ${getAntennaHeightField('repeaterAntennaHeight', existingParameters)}
 ${getAntennaHeightField('compareRadioAntennaHeight', existingParameters)}
 <div class="task-parameter-field">
 <label for="compareRadioMaxDistance"><i class="fas fa-ruler-horizontal" aria-hidden="true"></i> Distância máxima entre unidades (km):</label>
-<input id="compareRadioMaxDistance" class="swal2-input" type="number" min="0.1" step="0.5" value="${existingParameters.maxDistance || 20}">
+<input id="compareRadioMaxDistance" class="swal2-input" type="number" min="0.1" step="0.5" value="${escapeHtml(existingParameters.maxDistance || 20)}">
 </div>
 </div>
 `;

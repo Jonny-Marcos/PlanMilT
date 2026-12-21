@@ -56,7 +56,7 @@ Com Node.js e as dependências do projeto instaladas, execute `npm run build:pla
 
 ## Créditos e licenças
 
-- **Portal de Simbologia Militar do Exército Brasileiro:** [simbologia.eb.mil.br](https://simbologia.eb.mil.br/) — a adaptação brasileira e as extensões de SIDC são derivadas de seus arquivos compilados. Consulte [LICENSE-SIMBOLOGIA.txt](./LICENSE-SIMBOLOGIA.txt).
+- **Portal de Simbologia Militar do Exército Brasileiro:** [simbologia.eb.mil.br](https://simbologia.eb.mil.br/) — a adaptação brasileira e as extensões de SIDC são derivadas de seus arquivos compilados.
 - **MilSymbols:** renderização dos SIDCs padrão. Projeto e licença MIT identificados no aviso incluído no bundle.
 - **@zaes/tactical-graphics:** catálogo e renderização de gráficos táticos; os avisos de licença estão incluídos no bundle.
 - **PlanMilT:** composição e adaptações desta distribuição. Os avisos dos componentes originais foram mantidos no bundle.

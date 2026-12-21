@@ -4,12 +4,16 @@ const test = require('node:test');
 global.window = { PlanMilT: {} };
 require('../../js/features/kmz-tactical-images.js');
 
-function harness(scale = 100) {
+function harness(scale = 100, parsedText = {}) {
     const canvases = [];
     global.document = {
         createElement(tag) {
-            if (tag === 'div') return {
-                set innerHTML(value) { this.textContent = value.replace(/&amp;/g, '&').replace(/<[^>]*>/g, ''); }
+            if (tag === 'template') return {
+                content: { textContent: '' },
+                set innerHTML(value) {
+                    assert.ok(Object.hasOwn(parsedText, value), 'Texto HTML inesperado no teste.');
+                    this.content.textContent = parsedText[value];
+                }
             };
             const calls = [];
             const context = {
@@ -65,11 +69,20 @@ test('boundary raster preserves line gaps, text offsets, colors and geographic b
 });
 
 test('ordinary tactical labels decode escaped text without interpreting it as markup', async () => {
-    const { map, canvases } = harness();
+    const { map, canvases } = harness(100, { '&lt;Texto&gt; &amp; apoio': '<Texto> & apoio' });
     const feature = { properties: { role: 'label', text: '&lt;Texto&gt; &amp; apoio',
         tacticalGraphic: { name: 'Breach' } }, geometry: { type: 'Point', coordinates: [-50, -20] } };
     await window.PlanMilT.kmzTacticalImages.render([feature], map, () => {});
     assert.equal(canvases[1].calls.find(call => call[0] === 'text')[1], '<Texto> & apoio');
+});
+
+test('ordinary tactical labels extract text from markup without regex filtering', async () => {
+    const input = '<span title=">">Comando <b>&amp; apoio</b></span>';
+    const { map, canvases } = harness(100, { [input]: 'Comando & apoio' });
+    const feature = { properties: { role: 'label', text: input,
+        tacticalGraphic: { name: 'Breach' } }, geometry: { type: 'Point', coordinates: [-50, -20] } };
+    await window.PlanMilT.kmzTacticalImages.render([feature], map, () => {});
+    assert.equal(canvases[1].calls.find(call => call[0] === 'text')[1], 'Comando & apoio');
 });
 
 test('rasterizes dashed lines and polygon fill patterns', async () => {

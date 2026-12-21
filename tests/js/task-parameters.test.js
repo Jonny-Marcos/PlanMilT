@@ -141,6 +141,31 @@ test('task icon labels use the affiliation for root and subdirectory URLs', asyn
     }
 });
 
+test('task forms escape icon paths, presets and restored parameters in HTML', async () => {
+    const unsafe = '"><img src=x onerror=alert(1) data="';
+    const icon = `symbols/friend/${unsafe}.svg`;
+    const { module } = createParametersModule({
+        icons: [icon],
+        radioPresets: [{ id: unsafe, label: unsafe }]
+    });
+    const parameters = {
+        iconType: icon, iconType1: icon, iconType2: icon, iconUrl: icon,
+        iconToInsert: icon, repeaterIcon: icon, iconTypesToCover: [icon],
+        radioPreset: unsafe, antennaHeight: unsafe, numberOfNewIcons: unsafe,
+        maxDistanceBetweenNewIcons: unsafe, maxDistance: unsafe, maxNumberOfIcons: unsafe,
+        minDistanceBetweenIcons: unsafe, criteria: unsafe, maxConnectionsPerIcon: unsafe,
+        minDistanceBetweenLines: unsafe, maxConnectionsSource: unsafe, maxConnectionsTarget: unsafe,
+        radius: unsafe, sampleInterval: unsafe, maxRepeaters: unsafe, minimumRepeaterDistanceKm: unsafe
+    };
+    for (const task of ['findHighestPoint', 'placeIcons', 'drawLinesBetweenIcons',
+        'connectDifferentIcons', 'drawCoverageArea', 'verifyRadioLinks',
+        'checkRouteCommunication', 'suggestRepeaterPositions', 'compareRadioPresets']) {
+        const html = await module.getHtml(task, parameters);
+        assert.doesNotMatch(html, /"><img src=x onerror=alert\(1\)/, task);
+        assert.match(html, /&quot;&gt;&lt;img src=x onerror=alert\(1\)/, task);
+    }
+});
+
 test('radio-link task renders reusable presets and preserves its selected values', async () => {
     const icons = ['symbols/friend/alpha.svg', 'symbols/enemy/bravo.svg'];
     const radioPresets = [
@@ -198,9 +223,10 @@ test('task icon selectors show only markers in the chosen layer and refresh when
         getLayerIconCounts: layerName => layerCounts[layerName]
     });
     const listeners = {};
-    const makeSelect = (value, html) => ({
+    const makeSelect = (value, options = []) => ({
         value,
-        html,
+        options,
+        html: '',
         selectedOptions: [],
         addEventListener(event, callback) {
             listeners[event] = callback;
@@ -216,7 +242,7 @@ test('task icon selectors show only markers in the chosen layer and refresh when
         }
     });
     const layerSelect = makeSelect('drawnItems');
-    const catalogOptions = `<option value="${friend}">friend/alpha</option><option value="${enemy}" selected>enemy/bravo</option>`;
+    const catalogOptions = [{ value: friend, textContent: 'friend/alpha' }, { value: enemy, textContent: 'enemy/bravo' }];
     const group1 = makeSelect(enemy, catalogOptions);
     const group2 = makeSelect(friend, catalogOptions);
     const status = { textContent: '' };
@@ -261,10 +287,11 @@ test('task icon selectors show only markers in the chosen layer and refresh when
 test('radio task allows catalog icons as inputs from the planning suggestion layer', () => {
     const existingIcon = 'symbols/friend/alpha.svg';
     const plannedIcon = 'symbols/enemy/future-unit.svg';
-    const catalogHtml = `<option value="${existingIcon}">friend/alpha</option><option value="${plannedIcon}" selected>enemy/future-unit</option>`;
-    const makeSelect = (value, html = '') => ({
+    const catalogOptions = [{ value: existingIcon, textContent: 'friend/alpha' }, { value: plannedIcon, textContent: 'enemy/future-unit' }];
+    const makeSelect = (value, options = []) => ({
         value,
-        html,
+        options,
+        html: '',
         addEventListener() {},
         set innerHTML(content) {
             this.html = content;
@@ -277,7 +304,7 @@ test('radio task allows catalog icons as inputs from the planning suggestion lay
         }
     });
     const layer = makeSelect('planningSuggestions');
-    const station = makeSelect(plannedIcon, catalogHtml);
+    const station = makeSelect(plannedIcon, catalogOptions);
     const status = { textContent: '' };
     const elements = {
         '#routeRadioLayer': layer,
@@ -296,6 +323,25 @@ test('radio task allows catalog icons as inputs from the planning suggestion lay
     assert.equal(station.value, plannedIcon);
     assert.match(station.innerHTML, /future-unit/);
     assert.match(status.textContent, /Todos os ícones do catálogo podem ser selecionados/);
+});
+
+test('catalog option text is escaped when rebuilding the planning layer selector', () => {
+    const icon = 'symbols/friend/example.svg';
+    const layer = { value: 'planningSuggestions', addEventListener() {} };
+    const station = {
+        value: icon,
+        options: [{ value: icon, textContent: '</option><img src=x onerror=alert(1)> & "texto"' }],
+        set innerHTML(value) { this.html = value; }
+    };
+    const { module } = createParametersModule();
+    module.bind('checkRouteCommunication', {
+        querySelector(selector) {
+            return { '#routeRadioLayer': layer, '#routeStationIcon': station }[selector] || null;
+        }
+    });
+    assert.match(station.html, /&lt;\/option&gt;&lt;img src=x onerror=alert\(1\)&gt; &amp; &quot;texto&quot;/);
+    assert.doesNotMatch(station.html, /<img/);
+    assert.match(station.html, /value="symbols\/friend\/example\.svg" selected/);
 });
 
 test('coverage task filters its multi-select by the selected source layer', () => {

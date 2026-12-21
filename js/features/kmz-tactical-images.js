@@ -54,9 +54,10 @@ window.PlanMilT.kmzTacticalImages = Object.freeze({
             const projected = points.map(point => map.project([point[1], point[0]], zoom));
             let text = String(properties.text || '');
             if (properties.tacticalGraphic?.name !== 'Boundary' && text) {
-                const entities = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" };
-                text = text.replace(/<[^>]*>/g, '').replace(/&(amp|lt|gt|quot|#39);/g,
-                    (match, entity) => entities[entity]);
+                // O template permanece inerte e não é inserido na página.
+                const template = document.createElement('template');
+                template.innerHTML = text;
+                text = template.content.textContent || '';
             }
             const offset = Array.isArray(properties.boundaryOffset) ? properties.boundaryOffset : [0, 0];
             const padding = Math.ceil(Math.max(32, measure.measureText(text).width + Math.abs(offset[0]) + 16,

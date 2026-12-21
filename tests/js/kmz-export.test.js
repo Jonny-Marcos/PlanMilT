@@ -5,15 +5,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 global.window = {};
-global.document = {
-    createElement() {
-        return {
-            set innerHTML(value) {
-                this.textContent = value.replace(/<[^>]*>/g, '');
-            }
-        };
-    }
-};
+global.document = {};
 require('../../js/features/kmz-export.js');
 require('../../js/features/geojson-serialization.js');
 
