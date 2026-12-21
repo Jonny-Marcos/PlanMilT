@@ -38,6 +38,37 @@ test('shared planning links load names using the current and legacy fields', asy
     assert.deepEqual(added, [name]);
 });
 
+test('sharing links targets the current installation and retains the map fragment', async () => {
+    for (const href of ['https://example.test/', 'https://example.test/PlanMilT/',
+        'https://example.test/PlanMilT/index.html?old=1#12/-21/-51']) {
+        let handler;
+        const alerts = [];
+        const context = {
+            URL, URLSearchParams, console,
+            window: { location: new URL(href), PlanMilT: {} },
+            document: {
+                addEventListener() {},
+                getElementById() { return { addEventListener(name, callback) { handler = callback; } }; }
+            },
+            Swal: { fire(options) {
+                alerts.push(options);
+                return Promise.resolve(alerts.length === 1
+                    ? { value: { planNames: ['São João & Norte'], images: ['1', '2'] } }
+                    : { isConfirmed: false });
+            } }
+        };
+        vm.runInNewContext(sharedLayersSource, context);
+        await handler();
+        const generated = new URL(alerts[1].html.match(/value="([^"]+)"/)[1]);
+        assert.equal(generated.origin, new URL(href).origin);
+        assert.equal(generated.pathname, new URL('.', href).pathname);
+        assert.equal(generated.searchParams.get('camada'), 'São João & Norte');
+        assert.equal(generated.searchParams.get('calco'), '1,2');
+        assert.equal(generated.hash, new URL(href).hash);
+        assert.equal(generated.searchParams.has('old'), false);
+    }
+});
+
 function setup(ready = Promise.resolve()) {
     const handlers = {};
     const recent = [];

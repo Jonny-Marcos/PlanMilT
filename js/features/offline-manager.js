@@ -9,7 +9,8 @@
     const PACKAGE_PREFIX = 'planmilt-offline-package-v1:';
     const TERRAIN_CACHE_PREFIX = 'planmilt-offline-terrain-v1:';
     const TERRAIN_GRID_SIZE = 65;
-    const STORAGE_KEY = `planmilt.offline-packages.v1:${location.pathname}`;
+    const STORAGE_KEY = `planmilt.offline-packages.v1:${new URL('.', location.href).pathname}`;
+    const LEGACY_STORAGE_KEY = `${STORAGE_KEY}index.html`;
     const MAX_MAP_TILES = 10000;
     const CONFIRM_TILE_COUNT = 256;
     const OFFLINE_ZOOM_LEVELS = [8, 10, 12, 14, 15];
@@ -649,11 +650,11 @@
     }
 
     /**
-     * Lê os manifestos locais, ignorando formato inválido de forma explícita.
+     * Valida os manifestos armazenados.
+     * @param {string|null} raw - Conteúdo armazenado.
      * @returns {Array<Object>} Manifestos válidos.
      */
-    function loadPackages() {
-        const raw = localStorage.getItem(STORAGE_KEY);
+    function parsePackages(raw) {
         if (!raw) return [];
         const parsed = JSON.parse(raw);
         const valid = Array.isArray(parsed) && parsed.every(item => {
@@ -681,6 +682,27 @@
             throw new Error('Os pacotes offline locais estão em formato inválido.');
         }
         return parsed;
+    }
+
+    /**
+     * Consolida os manifestos gravados pelo endereço antigo com index.html.
+     * @returns {Array<Object>} Manifestos válidos.
+     */
+    function loadPackages() {
+        const packages = parsePackages(localStorage.getItem(STORAGE_KEY));
+        const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+        if (!legacyRaw) return packages;
+        const legacyPackages = parsePackages(legacyRaw);
+        for (const item of legacyPackages) {
+            const existing = packages.find(candidate => candidate.id === item.id);
+            if (existing && JSON.stringify(existing) !== JSON.stringify(item)) {
+                throw new Error('Há pacotes offline conflitantes entre os endereços da instalação.');
+            }
+            if (!existing) packages.push(item);
+        }
+        savePackages(packages);
+        localStorage.removeItem(LEGACY_STORAGE_KEY);
+        return packages;
     }
 
     /**

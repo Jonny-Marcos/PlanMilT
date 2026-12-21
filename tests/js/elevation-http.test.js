@@ -95,7 +95,7 @@ test('elevation endpoints read both HGT resolutions and reject unsafe or replaci
         const context = {
             window: { PlanMilT: {}, caches }, caches, navigator, URL, Response, DataView,
             location: { pathname: '/', href: origin + '/' },
-            localStorage: { getItem() { return manifest; }, setItem(key, value) { manifest = value; } },
+            localStorage: { getItem(key) { return key.endsWith('index.html') ? null : manifest; }, setItem(key, value) { manifest = value; } },
             console: { warn() {}, error() {} }
         };
         vm.runInNewContext(fs.readFileSync(path.join(project, 'js/features/offline-manager.js'), 'utf8'), context);

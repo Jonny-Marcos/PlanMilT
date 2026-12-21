@@ -62,6 +62,17 @@ A aplicação é construída com as seguintes tecnologias e bibliotecas:
 
 O frontend salva e carrega desenhos pelos endpoints relativos à própria instalação, inclusive em subdiretórios. Se uma versão anterior acessava os endpoints da raiz e outro banco, os dados antigos não são copiados automaticamente: identifique e faça backup dos bancos antes de atualizar. `PLANMILT_DB_PATH` configura o banco de todos os serviços PHP da instalação; verifique os efeitos sobre os demais dados antes de alterá-lo.
 
+Para descoberta por buscadores com a aplicação em `https://aescoladatatica.fun/PlanMilT/`, configure na **raiz do domínio** um `/robots.txt` com as seguintes diretivas (mescle-as ao arquivo existente, se houver):
+
+```text
+User-agent: *
+Disallow: /PlanMilT/admin.php
+Disallow: /PlanMilT/php/
+Sitemap: https://aescoladatatica.fun/PlanMilT/sitemap.xml
+```
+
+O arquivo em `/PlanMilT/robots.txt` não substitui o da raiz para robôs. Para descoberta MCP, publique também na raiz `/.well-known/mcp/server-card.json`, servindo o conteúdo de `/PlanMilT/.well-known/mcp/server-card.json` e mantendo-o atualizado. A aplicação não altera arquivos fora de seu diretório. Outras instalações devem configurar `PLANMILT_PUBLIC_URL` com a URL pública completa, incluindo o subdiretório.
+
 Para uma cópia consistente do SQLite, use sua ferramenta de backup ou pare os acessos ao banco antes de copiá-lo. Confirme que o Apache bloqueia por HTTP o banco e seus arquivos auxiliares `-journal`, `-wal` e `-shm`.
 
 Antes de atualizar uma instalação existente, faça uma cópia de segurança de `bd.db`. Na primeira conexão ao banco após a atualização, o PlanMilT aplica migrações versionadas que renomeiam tabelas e colunas para inglês, adicionam timestamps, inicializam a conta administrativa e criam as preferências do mapa, preservando os registros existentes. Se encontrar chaves duplicadas que impeçam os índices únicos, a migração falha sem apagar registros; corrija o conflito manualmente após backup e tente novamente.

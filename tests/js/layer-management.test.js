@@ -8,6 +8,49 @@ const source = fs.readFileSync(path.join(__dirname, '../../js/features/layer-man
 const styles = fs.readFileSync(path.join(__dirname, '../../css/app.css'), 'utf8');
 const documentSource = fs.readFileSync(path.join(__dirname, '../../index.html'), 'utf8');
 
+test('GetFeatureInfo uses the proxy of the current installation', async () => {
+    class WMS {}
+    const layer = Object.assign(new WMS(), {
+        _url: 'https://maps.example.test/wms',
+        wmsParams: { layers: 'camada' }
+    });
+    const calls = [];
+    let popupContent;
+    const map = {
+        eachLayer(callback) { callback(layer); },
+        hasLayer() { return true; },
+        latLngToContainerPoint() { return { x: 5, y: 10 }; },
+        getZoom() { return 12; },
+        getSize() { return { x: 800, y: 600 }; },
+        getBounds() { return { toBBoxString: () => '1,2,3,4' }; }
+    };
+    const context = {
+        map, layerRegistry: {}, console,
+        L: {
+            TileLayer: { WMS },
+            Util: { getParamString: () => '?REQUEST=GetFeatureInfo' },
+            popup() { return {
+                setLatLng() { return this; },
+                setContent(content) { popupContent = content; return this; },
+                openOn() {}
+            }; }
+        },
+        window: { PlanMilT: { apiClient: { request(url) {
+            calls.push(url);
+            return Promise.resolve({ text: async () => 'Resultado WMS' });
+        } } } }
+    };
+    const start = source.indexOf('function getFeatureInfoAtPoint(');
+    vm.runInNewContext(source.slice(start), context);
+    context.getFeatureInfoAtPoint({ lat: 1, lng: 2 });
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(new URL(calls[0], 'https://example.test/PlanMilT/index.html').pathname, '/PlanMilT/proxy.php');
+    assert.equal(new URL(calls[0], 'https://example.test/').pathname, '/proxy.php');
+    assert.equal(new URL(calls[0], 'https://example.test/PlanMilT/').searchParams.get('url'),
+        'https://maps.example.test/wms?REQUEST=GetFeatureInfo');
+    assert.match(popupContent, /Resultado WMS/);
+});
+
 test('refreshing a shared planning sends both names to the installation endpoint', async () => {
     const name = 'São João & Norte';
     const calls = [];

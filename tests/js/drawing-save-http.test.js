@@ -11,6 +11,8 @@ const vm = require('node:vm');
 test('drawing endpoints preserve compatibility and reject oversized requests', async t => {
     const root = path.join(__dirname, '../..');
     const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'planmilt-drawing-test-'));
+    fs.mkdirSync(path.join(directory, 'nested'));
+    fs.symlinkSync(root, path.join(directory, 'nested', 'PlanMilT'), 'dir');
     const databasePath = path.join(directory, 'test.sqlite');
     const setup = spawnSync('php', ['-r', `
         $db = new PDO('sqlite:' . $argv[1]);
@@ -23,14 +25,14 @@ test('drawing endpoints preserve compatibility and reject oversized requests', a
     await new Promise(resolve => portServer.listen(0, '127.0.0.1', resolve));
     const port = portServer.address().port;
     await new Promise(resolve => portServer.close(resolve));
-    const server = spawn('php', ['-d', 'post_max_size=1M', '-S', `127.0.0.1:${port}`, '-t', root], {
+    const server = spawn('php', ['-d', 'post_max_size=1M', '-S', `127.0.0.1:${port}`, '-t', directory], {
         env: { ...process.env, PLANMILT_DB_PATH: databasePath },
         stdio: ['ignore', 'ignore', 'pipe']
     });
     let serverOutput = '';
     server.stderr.on('data', data => { serverOutput += data.toString(); });
     try {
-        const base = `http://127.0.0.1:${port}/php/endpoints/`;
+        const base = `http://127.0.0.1:${port}/nested/PlanMilT/php/endpoints/`;
         let ready = false;
         for (let attempt = 0; attempt < 100; attempt++) {
             if (server.exitCode !== null) throw new Error(`Servidor PHP encerrou: ${serverOutput}`);

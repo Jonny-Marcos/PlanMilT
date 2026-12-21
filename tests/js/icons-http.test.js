@@ -62,6 +62,40 @@ test('icon catalog and SVGs work at the web root and in a nested installation', 
     }
 });
 
+test('local document assets resolve under the installation path', async t => {
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'planmilt-assets-'));
+    try {
+        fs.mkdirSync(path.join(directory, 'nested'));
+        fs.symlinkSync(root, path.join(directory, 'nested', 'PlanMilT'), 'dir');
+        for (const [documentRoot, prefix] of [[root, ''], [directory, '/nested/PlanMilT']]) {
+            await t.test(prefix || 'root', () => withServer(documentRoot, async origin => {
+                for (const file of ['index.html', 'visualizador-3d.html', 'sobre.html', 'criador-tema.html']) {
+                    const pageUrl = `${origin}${prefix}/${file}`;
+                    const page = await fetch(pageUrl);
+                    assert.equal(page.status, 200, pageUrl);
+                    const html = await page.text();
+                    const assets = new Set();
+                    for (const match of html.matchAll(/\b(?:src|href)=["']([^"']+)["']/g)) {
+                        const value = match[1];
+                        if (/^(?:[a-z][a-z\d+.-]*:|#|\/\/)/i.test(value)) continue;
+                        const asset = new URL(value, pageUrl);
+                        assert.ok(asset.pathname.startsWith(`${prefix}/`), value);
+                        assets.add(asset.href);
+                    }
+                    for (const asset of assets) {
+                        const response = await fetch(asset, { method: 'HEAD' });
+                        assert.equal(response.status, 200, asset);
+                    }
+                }
+            }));
+        }
+    } finally {
+        fs.unlinkSync(path.join(directory, 'nested', 'PlanMilT'));
+        fs.rmdirSync(path.join(directory, 'nested'));
+        fs.rmdirSync(directory);
+    }
+});
+
 test('missing symbol directories return an explicit error', async () => {
     const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'planmilt-icons-missing-'));
     try {

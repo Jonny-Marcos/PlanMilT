@@ -799,7 +799,7 @@
                         var fullURL = wmsURL + paramsString;
 
                         // Codifica a URL completa e a passa para o proxy.php
-                        var proxyURL = '/proxy.php?url=' + encodeURIComponent(fullURL);
+                        var proxyURL = 'proxy.php?url=' + encodeURIComponent(fullURL);
 
                         window.PlanMilT.apiClient.request(proxyURL)
                             .then(function(response) {

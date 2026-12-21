@@ -19,9 +19,13 @@ final class PublicUrl
         if ($value === false || $value === '') {
             $host = strtolower($_SERVER['HTTP_HOST'] ?? '');
             $script = $_SERVER['SCRIPT_NAME'] ?? '';
-            if (in_array($host, ['aescoladatatica.fun', 'aescoladatatica.fun:80', 'aescoladatatica.fun:443'], true)
-                && str_starts_with($script, '/php/endpoints/')) {
-                return 'https://aescoladatatica.fun/';
+            if (in_array($host, ['aescoladatatica.fun', 'aescoladatatica.fun:80', 'aescoladatatica.fun:443'], true)) {
+                if (str_starts_with($script, '/php/endpoints/')) {
+                    return 'https://aescoladatatica.fun/';
+                }
+                if (str_starts_with($script, '/PlanMilT/php/endpoints/')) {
+                    return 'https://aescoladatatica.fun/PlanMilT/';
+                }
             }
             return null;
         }

@@ -110,7 +110,7 @@ function createManager({ caches, onLine = true, packages = [] }) {
         window: { PlanMilT: {}, caches, addEventListener() {} },
         caches, navigator: browserNavigator,
         location: { pathname: '/planmilt/', href: `${ORIGIN}/planmilt/` },
-        localStorage: { getItem() { return stored; }, setItem(key, value) { stored = value; } },
+        localStorage: { getItem(key) { return key.endsWith('index.html') ? null : stored; }, setItem(key, value) { stored = value; } },
         URL, Response, document: undefined,
         console: { error() {}, info() {}, warn() {}, log() {} }
     };
