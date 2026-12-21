@@ -143,7 +143,7 @@ test('manual save offers automatic saving once per page and preserves the HTTP c
     const h = setup();
     await h.click();
     assert.match(h.alerts[0][0].html, /id="drawingAutoSaveChoice"/);
-    assert.equal(h.requests[0].url, '/salvar.php');
+    assert.equal(h.requests[0].url, 'php/endpoints/drawing-save.php');
     assert.equal(h.requestData(0).get('plan_name'), 'teste');
     assert.equal(h.requestData(0).get('usuario'), 'teste');
     assert.equal(h.storage.get('planName'), 'teste');

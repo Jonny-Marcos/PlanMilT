@@ -8,7 +8,7 @@ const source = fs.readFileSync(path.join(__dirname, '../../js/features/layer-man
 const styles = fs.readFileSync(path.join(__dirname, '../../css/app.css'), 'utf8');
 const documentSource = fs.readFileSync(path.join(__dirname, '../../index.html'), 'utf8');
 
-test('refreshing a shared planning sends both names to the legacy endpoint', async () => {
+test('refreshing a shared planning sends both names to the installation endpoint', async () => {
     const name = 'São João & Norte';
     const calls = [];
     const added = [];
@@ -26,7 +26,7 @@ test('refreshing a shared planning sends both names to the legacy endpoint', asy
     vm.runInNewContext(source.slice(0, source.indexOf('function promptPlansAndUpdate()')), context);
     context.selectedLayers = [name];
     await context.reloadLayer();
-    assert.equal(calls[0].url, '/carregar.php');
+    assert.equal(calls[0].url, 'php/endpoints/drawing-load.php');
     const body = new URLSearchParams(calls[0].options.body);
     assert.equal(body.get('usuario'), name);
     assert.equal(body.get('plan_name'), name);

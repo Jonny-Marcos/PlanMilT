@@ -30,8 +30,20 @@ test('drawing endpoints preserve compatibility and reject oversized requests', a
     let serverOutput = '';
     server.stderr.on('data', data => { serverOutput += data.toString(); });
     try {
-        await t.test('frontend in a subdirectory saves and loads through an older root endpoint', async () => {
-        const records = new Map();
+        const base = `http://127.0.0.1:${port}/php/endpoints/`;
+        let ready = false;
+        for (let attempt = 0; attempt < 100; attempt++) {
+            if (server.exitCode !== null) throw new Error(`Servidor PHP encerrou: ${serverOutput}`);
+            try {
+                await fetch(`${base}drawing-load.php`);
+                ready = true;
+                break;
+            } catch {
+                await new Promise(resolve => setTimeout(resolve, 20));
+            }
+        }
+        assert.ok(ready, 'Servidor PHP não iniciou');
+        await t.test('frontend in a subdirectory saves and loads through its own PHP endpoints', async () => {
         const requests = [];
         const server = http.createServer((request, response) => {
             let body = '';
@@ -40,22 +52,23 @@ test('drawing endpoints preserve compatibility and reject oversized requests', a
             request.on('end', () => {
                 const params = new URLSearchParams(body);
                 requests.push({ path: request.url, params });
-                const key = `${params.get('usuario') || ''}\n${params.get('link') || ''}`;
-                if (request.url === '/salvar.php') {
-                    if (!params.has('usuario') || !params.has('senha') || !params.has('leaflet')) {
-                        response.writeHead(400).end('Dados ausentes.');
-                        return;
-                    }
-                    records.set(key, params.get('leaflet'));
-                    response.end('Desenho salvo com sucesso!');
-                } else if (request.url === '/carregar.php') {
-                    response.setHeader('Content-Type', 'application/json');
-                    response.end(records.get(key) || JSON.stringify({
-                        error: 'Nenhum desenho encontrado para o usuário fornecido.'
-                    }));
-                } else {
+                const endpoints = {
+                    '/GitHub/PlanMilT-dev/php/endpoints/drawing-save.php': 'drawing-save.php',
+                    '/GitHub/PlanMilT-dev/php/endpoints/drawing-load.php': 'drawing-load.php'
+                };
+                const endpoint = endpoints[request.url];
+                if (!endpoint) {
                     response.writeHead(404).end();
+                    return;
                 }
+                fetch(`${base}${endpoint}`, {
+                    method: request.method,
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body
+                }).then(async upstream => {
+                    response.writeHead(upstream.status, { 'Content-Type': upstream.headers.get('content-type') });
+                    response.end(await upstream.text());
+                }).catch(error => response.writeHead(502).end(error.message));
             });
         });
         await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
@@ -68,11 +81,12 @@ test('drawing endpoints preserve compatibility and reject oversized requests', a
             };
             const collection = { type: 'FeatureCollection', features: [feature] };
             const oldName = 'Planejamento anterior';
-            await fetch(new URL('/salvar.php', base), {
+            const oldSave = await fetch(new URL('php/endpoints/drawing-save.php', base), {
                 method: 'POST', body: new URLSearchParams({
                     usuario: oldName, senha: 'senha', link: '', leaflet: JSON.stringify(collection)
                 })
             });
+            assert.match(await oldSave.text(), /Desenho salvo com sucesso/);
             const elements = {
                 'swal-input-plan-name': { value: name },
                 'swal-input-senha': { value: 'senha' },
@@ -145,7 +159,10 @@ test('drawing endpoints preserve compatibility and reject oversized requests', a
             await context.window.PlanMilT.drawingLoading.load(oldName);
             assert.equal(loaded.length, 1);
             assert.deepEqual(requests.map(request => request.path), [
-                '/salvar.php', '/salvar.php', '/carregar.php', '/carregar.php'
+                '/GitHub/PlanMilT-dev/php/endpoints/drawing-save.php',
+                '/GitHub/PlanMilT-dev/php/endpoints/drawing-save.php',
+                '/GitHub/PlanMilT-dev/php/endpoints/drawing-load.php',
+                '/GitHub/PlanMilT-dev/php/endpoints/drawing-load.php'
             ]);
             for (const request of requests.slice(1)) {
                 assert.equal(request.params.get('plan_name'), request.params.get('usuario'));
@@ -155,19 +172,6 @@ test('drawing endpoints preserve compatibility and reject oversized requests', a
             await new Promise(resolve => server.close(resolve));
         }
         });
-        const base = `http://127.0.0.1:${port}/php/endpoints/`;
-        let ready = false;
-        for (let attempt = 0; attempt < 100; attempt++) {
-            if (server.exitCode !== null) throw new Error(`Servidor PHP encerrou: ${serverOutput}`);
-            try {
-                await fetch(`${base}drawing-load.php`);
-                ready = true;
-                break;
-            } catch {
-                await new Promise(resolve => setTimeout(resolve, 20));
-            }
-        }
-        assert.ok(ready, 'Servidor PHP não iniciou');
         const feature = {
             type: 'Feature',
             properties: { color: '#ff0000', fillColor: '#ff0000', fillOpacity: 0.6, rxPower: '-70.00' },

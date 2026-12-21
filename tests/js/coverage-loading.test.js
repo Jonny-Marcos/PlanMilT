@@ -55,7 +55,7 @@ for (const legacy of [true, false]) {
             };
             vm.runInNewContext(source, context);
             await context.window.PlanMilT.drawingLoading.load(name);
-            assert.equal(requests[0].url, '/carregar.php');
+            assert.equal(requests[0].url, 'php/endpoints/drawing-load.php');
             const body = new URLSearchParams(requests[0].options.body);
             assert.equal(body.get('plan_name'), name);
             assert.equal(body.get('usuario'), name);

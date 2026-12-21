@@ -31,7 +31,7 @@ test('shared planning links load names using the current and legacy fields', asy
     };
     vm.runInNewContext(sharedLayersSource.slice(0, sharedLayersSource.indexOf("document.getElementById('shareLink')")), context);
     await context.loadSharedLayers();
-    assert.equal(calls[0].url, '/carregar.php');
+    assert.equal(calls[0].url, 'php/endpoints/drawing-load.php');
     const body = new URLSearchParams(calls[0].options.body);
     assert.equal(body.get('plan_name'), name);
     assert.equal(body.get('usuario'), name);
@@ -194,6 +194,7 @@ test('successful planning suggestion saves enter recent list; failed ones do not
     assert.equal(fixture.alerts[0].title, '<i class="fas fa-save" aria-hidden="true"></i> Salvar planejamento');
     assert.match(fixture.alerts[0].html, /placeholder="Nome do planejamento"/);
     const request = fixture.getRequest();
+    assert.equal(request.url, 'php/endpoints/drawing-save.php');
     assert.equal(request.data.plan_name, 'teste');
     assert.equal(request.data.usuario, 'teste');
     request.success('Senha incorreta');

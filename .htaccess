@@ -1,10 +1,6 @@
 Options -Indexes
 
 RewriteEngine On
-RewriteRule ^carregar\.php$ /PlanMilT/php/endpoints/drawing-load.php [L]
-RewriteRule ^salvar\.php$ /PlanMilT/php/endpoints/drawing-save.php [L]
-
-RewriteEngine On
 RewriteRule ^(?:src|storage|logs|tests|\.git|\.github)(?:/|$) - [F,L,NC]
 
 RewriteRule ^robots\.txt$ php/endpoints/discovery.php?resource=robots [END,NC]

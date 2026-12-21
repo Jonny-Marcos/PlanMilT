@@ -106,7 +106,7 @@ window.PlanMilT.drawingAutoSave = (() => {
             if (automatic && requestGeneration !== generation) return false;
             let response;
             try {
-                response = await window.PlanMilT.apiClient.request('/salvar.php', {
+                response = await window.PlanMilT.apiClient.request('php/endpoints/drawing-save.php', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
                     body: new URLSearchParams({ plan_name: credentials.planName, usuario: credentials.planName, senha: credentials.senha,
