@@ -6,7 +6,7 @@ namespace PlanMilT\Infrastructure\Http;
 use RuntimeException;
 
 /**
- * Lê a URL pública confiável da instalação, sem usar o cabeçalho Host.
+ * Lê a URL pública configurada ou reconhece o domínio oficial fixo.
  */
 final class PublicUrl
 {
@@ -17,6 +17,12 @@ final class PublicUrl
     {
         $value = getenv('PLANMILT_PUBLIC_URL');
         if ($value === false || $value === '') {
+            $host = strtolower($_SERVER['HTTP_HOST'] ?? '');
+            $script = $_SERVER['SCRIPT_NAME'] ?? '';
+            if (in_array($host, ['asecoladatatica.fun', 'asecoladatatica.fun:80', 'asecoladatatica.fun:443'], true)
+                && str_starts_with($script, '/php/endpoints/')) {
+                return 'https://asecoladatatica.fun/';
+            }
             return null;
         }
 
@@ -33,10 +39,10 @@ final class PublicUrl
     }
 
     /**
-     * Compara a origem recebida com a origem pública explicitamente configurada.
+     * Compara a origem recebida com a origem pública reconhecida.
      *
      * @param string $origin Origem recebida no cabeçalho.
-     * @param string|null $base URL pública configurada.
+     * @param string|null $base URL pública reconhecida.
      * @return bool Verdadeiro apenas para a mesma origem.
      */
     public static function matchesOrigin(string $origin, ?string $base): bool

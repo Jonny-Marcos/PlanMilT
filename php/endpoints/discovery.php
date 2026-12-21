@@ -77,11 +77,30 @@ try {
 if ($resource === 'robots') {
     header('Content-Type: text/plain; charset=utf-8');
     $path = $base === null ? '/' : (parse_url($base, PHP_URL_PATH) ?: '/');
-    echo "User-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-train=yes\n";
-    echo "Disallow: {$path}admin.php\nDisallow: {$path}php/\n";
-    if ($base !== null) {
-        echo "Sitemap: {$base}sitemap.xml\n";
+    $template = @file_get_contents($root . '/robots.txt');
+    if ($template === false) {
+        http_response_code(500);
+        echo "Arquivo robots.txt indisponível.\n";
+        exit;
     }
+    $robots = preg_replace_callback(
+        '/^Disallow: \/(admin\.php|php\/)$/m',
+        static fn (array $match): string => 'Disallow: ' . $path . $match[1],
+        $template
+    );
+    if ($robots !== null) {
+        $robots = preg_replace_callback(
+            '/^Sitemap: [^\r\n]*(?:\r?\n|$)/m',
+            static fn (): string => $base === null ? '' : "Sitemap: {$base}sitemap.xml\n",
+            $robots
+        );
+    }
+    if ($robots === null) {
+        http_response_code(500);
+        echo "Não foi possível gerar o robots.txt.\n";
+        exit;
+    }
+    echo $robots;
     exit;
 }
 

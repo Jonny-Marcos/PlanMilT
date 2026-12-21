@@ -1,13 +1,32 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const http = require('node:http');
 const net = require('node:net');
 const path = require('node:path');
-const { spawn } = require('node:child_process');
+const { spawn, execFileSync } = require('node:child_process');
 const test = require('node:test');
 const vm = require('node:vm');
 
 const root = path.join(__dirname, '../..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+
+function requestWithHost(url, options) {
+    return new Promise((resolve, reject) => {
+        const request = http.request(url, options, response => {
+            let body = '';
+            response.setEncoding('utf8');
+            response.on('data', chunk => { body += chunk; });
+            response.on('end', () => resolve({
+                status: response.statusCode,
+                headers: { get: name => response.headers[name.toLowerCase()] },
+                text: async () => body,
+                json: async () => JSON.parse(body)
+            }));
+        });
+        request.on('error', reject);
+        request.end(options.body);
+    });
+}
 
 async function withServer(publicUrl, run) {
     const socket = net.createServer();
@@ -43,7 +62,7 @@ async function withServer(publicUrl, run) {
 test('discovery uses the configured installation URL, never the request Host', async () => {
     await withServer('https://example.test/plan/', async base => {
         const headers = { Host: 'untrusted.invalid' };
-        let response = await fetch(`${base}robots`, { headers });
+        let response = await requestWithHost(`${base}robots`, { headers });
         const robots = await response.text();
         assert.equal(response.status, 200);
         assert.match(robots, /Content-Signal: search=yes, ai-input=yes, ai-train=yes/);
@@ -51,7 +70,7 @@ test('discovery uses the configured installation URL, never the request Host', a
         assert.match(robots, /Sitemap: https:\/\/example\.test\/plan\/sitemap\.xml/);
         assert.doesNotMatch(robots, /untrusted/);
 
-        response = await fetch(`${base}sitemap`, { headers });
+        response = await requestWithHost(`${base}sitemap`, { headers });
         const xml = await response.text();
         assert.match(response.headers.get('content-type'), /application\/xml/);
         assert.match(xml, /<loc>https:\/\/example\.test\/plan\/<\/loc>/);
@@ -80,6 +99,46 @@ test('missing or invalid public URL never produces a misleading sitemap', async 
         assert.equal((await fetch(`${base}robots`)).status, 503);
         assert.equal((await fetch(`${base}sitemap`)).status, 503);
     });
+});
+
+test('official root host uses the fixed public URL without affecting other installations', async () => {
+    await withServer(null, async base => {
+        const headers = { Host: 'asecoladatatica.fun' };
+        let response = await requestWithHost(`${base}robots`, { headers });
+        assert.equal(response.status, 200);
+        assert.equal(await response.text(), read('robots.txt'));
+
+        response = await requestWithHost(`${base}sitemap`, { headers });
+        assert.equal(response.status, 200);
+        assert.match(await response.text(), /<loc>https:\/\/asecoladatatica\.fun\/sobre\.html<\/loc>/);
+
+        const endpoint = base.replace('discovery.php?resource=', 'mcp.php');
+        response = await requestWithHost(`${endpoint}?resource=card`, { headers });
+        assert.equal((await response.json()).transport.endpoint, 'https://asecoladatatica.fun/mcp');
+        response = await requestWithHost(endpoint, {
+            method: 'POST',
+            headers: { ...headers, 'Content-Type': 'application/json', Origin: 'https://asecoladatatica.fun' },
+            body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'ping' })
+        });
+        assert.equal(response.status, 200);
+
+        response = await requestWithHost(`${base}sitemap`, { headers: { Host: 'asecoladatatica.fun.untrusted.invalid' } });
+        assert.equal(response.status, 503);
+    });
+
+    await withServer('https://example.test/plan/', async base => {
+        const response = await requestWithHost(`${base}sitemap`, { headers: { Host: 'asecoladatatica.fun' } });
+        assert.match(await response.text(), /<loc>https:\/\/example\.test\/plan\/<\/loc>/);
+    });
+
+    const script = [
+        'require $argv[1];',
+        'putenv("PLANMILT_PUBLIC_URL");',
+        '$_SERVER["HTTP_HOST"] = "asecoladatatica.fun";',
+        '$_SERVER["SCRIPT_NAME"] = "/plan/php/endpoints/discovery.php";',
+        'echo json_encode(\\PlanMilT\\Infrastructure\\Http\\PublicUrl::get());'
+    ].join(' ');
+    assert.equal(execFileSync('php', ['-r', script, path.join(root, 'php/src/Infrastructure/Http/PublicUrl.php')], { encoding: 'utf8' }), 'null');
 });
 
 test('homepage negotiates Markdown without replacing preferred HTML', async () => {
