@@ -68,8 +68,8 @@ test('marker icon workflow selects, reuses, creates and cancels without losing t
             element.showModal = () => {
                 if (dialogAction === 'cancel') return element.close();
                 const browser = element.children[1];
-                browser.children[0].children[1].click();
-                browser.children[2].children[1].children[0].click();
+                browser.children[1].children[1].click();
+                browser.children[3].children[1].click();
             };
         }
         return element;
@@ -186,17 +186,18 @@ test('icon selector loads paths and exposes the selected Leaflet icon', async ()
 
     const toggleButton = container.children[0];
     const selectorContent = container.children[1];
-    const folderList = selectorContent.children[0];
-    const categoryList = selectorContent.children[1];
-    const iconList = selectorContent.children[2];
+    const searchInput = selectorContent.children[0];
+    const folderList = selectorContent.children[1];
+    const categoryList = selectorContent.children[2];
+    const iconList = selectorContent.children[3];
     assert.equal(folderList.children.length, 3);
 
     toggleButton.click();
     assert.equal(selectorContent.style.display, 'block');
     folderList.children[1].click();
     assert.equal(iconList.children[0].textContent, 'Ícones sem classificação');
-    const selectedImage = iconList.children[1].children[0];
-    selectedImage.click();
+    const selectedIcon = iconList.children[1];
+    selectedIcon.click();
 
     assert.equal(selector.getSelectedIconKey(), 'friend/alpha');
     assert.equal(selector.getSelectedIcon().options.iconUrl, 'symbols/friend/alpha.svg');
@@ -222,8 +223,8 @@ test('a generated icon can be selected without removing existing icons', async (
     assert.equal(preview.src, symbol.iconUrl);
     assert.equal(preview.hidden, false);
     assert.equal(container.children[0].textContent, 'Selecionar ícone');
-    container.children[1].children[0].children[1].click();
-    container.children[1].children[2].children[1].children[0].click();
+    container.children[1].children[1].children[1].click();
+    container.children[1].children[3].children[1].click();
     assert.equal(selector.getSelectedIcon().options.iconUrl, 'symbols/friend/alpha.svg');
 });
 
@@ -246,9 +247,9 @@ test('generated icon tray in the selector selects a saved symbol', async () => {
     await selector.load();
     const panel = container.children[1];
     container.children[0].click();
-    panel.children[0].children[0].click();
-    assert.equal(panel.children[0].children[0].textContent, 'Ícones gerados anteriormente');
-    panel.children[2].children[0].children[0].click();
+    panel.children[1].children[0].click();
+    assert.equal(panel.children[1].children[0].textContent, 'Ícones gerados anteriormente');
+    panel.children[3].children[0].children[0].click();
     assert.equal(selector.getSelectedIcon().militarySymbol, symbol);
     assert.equal(preview.src, symbol.iconUrl);
     assert.equal(panel.style.display, 'none');
@@ -269,7 +270,9 @@ test('existing icons are accessible in their divisions and C2 is shared without 
         apiClient: { getJson: async () => paths }
     });
     await selector.load();
-    const [folders, categories, icons] = container.children[1].children;
+    const [search, folders, categories, icons] = container.children[1].children;
+    assert.equal(search.type, 'search');
+    assert.equal(search.getAttribute?.('aria-label') || search.attributes['aria-label'], 'Buscar ícones por nome ou categoria');
     const categoryNames = ['Infantaria', 'Cavalaria', 'Artilharia', 'Engenharia', 'Logística', 'Comunicações', 'Aviação'];
     const samples = {
         friend: {
@@ -291,7 +294,7 @@ test('existing icons are accessible in their divisions and C2 is shared without 
         if (directory === 'friend') {
             assert.equal(icons.children[0].textContent, 'Ícones sem classificação');
             assert.deepEqual(unclassified.map(image => image.alt), ['new-unclassified']);
-            unclassified[0].click();
+            icons.children[1].click();
             assert.equal(selector.getSelectedIconKey(), 'friend/new-unclassified');
         } else {
             assert.equal(unclassified.length, 0);
@@ -311,7 +314,7 @@ test('existing icons are accessible in their divisions and C2 is shared without 
             if (category.textContent === 'Comunicações') {
                 assert.equal(shared.length, paths.filter(icon => icon.startsWith('symbols/c2/')).length);
                 assert.ok(icons.children.some(item => item.textContent === 'C2 (comum)'));
-                shared[0].click();
+                icons.children.find(item => item.dataset.optionValue === shared[0].dataset.optionValue).click();
                 assert.equal(selector.getSelectedIcon().options.iconUrl, shared[0].src);
                 assert.equal(selector.getSelectedIconKey(), shared[0].dataset.optionValue);
                 assert.ok(local.some(image => image.alt === 'cia-ge'));
@@ -347,4 +350,31 @@ test('existing icons are accessible in their divisions and C2 is shared without 
         }
         assert.deepEqual(seen.sort(), paths.filter(icon => icon.startsWith(`symbols/${directory}/`)).sort());
     }
+});
+
+test('icon search ignores accents, searches category names, and preserves the original icon key', async () => {
+    const container = new FakeElement('div');
+    const selector = window.PlanMilT.iconSelector.attach({
+        container,
+        preview: new FakeElement('img'),
+        leaflet: { icon: options => ({ options }) },
+        apiClient: { getJson: async () => [
+            'symbols/friend/gac-105ar.svg',
+            'symbols/friend/bda-inf-mtz.svg',
+            'symbols/c2/bravo.svg'
+        ] }
+    });
+    await selector.load();
+    const [search, , , icons] = container.children[1].children;
+    search.value = 'ARTILHARIA';
+    search.listeners.get('input')();
+
+    assert.deepEqual(icons.children.filter(item => item.tagName === 'button')
+        .map(item => item.dataset.optionValue), ['friend/gac-105ar']);
+    icons.children.find(item => item.dataset.optionValue === 'friend/gac-105ar').click();
+    assert.equal(selector.getSelectedIconKey(), 'friend/gac-105ar');
+
+    search.value = 'comunicacoes';
+    search.listeners.get('input')();
+    assert.ok(icons.children.some(item => item.dataset.optionValue === 'c2/bravo'));
 });

@@ -68,12 +68,20 @@ window.PlanMilT.iconSelector = Object.freeze({
         });
         const iconCategories = ICON_BROWSER_CATEGORIES;
 
+        const searchInput = document.createElement('input');
+        searchInput.type = 'search';
+        searchInput.className = 'icon-search';
+        searchInput.placeholder = 'Buscar por nome ou categoria';
+        searchInput.setAttribute('aria-label', 'Buscar ícones por nome ou categoria');
+
         const folderList = document.createElement('div');
         folderList.className = 'folder-list';
         const categoryList = document.createElement('div');
         categoryList.className = 'folder-list icon-category-list';
         const iconList = document.createElement('div');
         iconList.className = 'icon-list';
+        let activeDirectory = null;
+        let activeCategory = null;
 
         /**
          * Destaca o botão ativo de uma lista de navegação.
@@ -92,8 +100,12 @@ window.PlanMilT.iconSelector = Object.freeze({
          */
         function renderIcons(group) {
             group.forEach(iconData => {
-                const iconItem = document.createElement('div');
+                const iconItem = document.createElement('button');
+                iconItem.type = 'button';
                 iconItem.className = 'icon-item';
+                iconItem.dataset.optionValue = iconData.optionValue;
+                iconItem.setAttribute('aria-label', iconData.iconName);
+                iconItem.title = iconData.iconName;
 
                 const image = document.createElement('img');
                 image.src = iconData.iconPath;
@@ -101,12 +113,153 @@ window.PlanMilT.iconSelector = Object.freeze({
                 image.title = iconData.iconName;
                 image.dataset.optionValue = iconData.optionValue;
                 image.className = 'icon-image';
-                image.addEventListener('click', () => onSelectIcon(iconData.optionValue, iconData.iconPath));
 
+                const label = document.createElement('span');
+                label.className = 'icon-label';
+                label.textContent = iconData.iconName;
+
+                iconItem.addEventListener('click', () => onSelectIcon(iconData.optionValue, iconData.iconPath));
                 iconItem.appendChild(image);
+                iconItem.appendChild(label);
                 iconList.appendChild(iconItem);
             });
         }
+
+        /**
+         * Mostra a navegação de uma afiliação e, se aplicável, a categoria ativa.
+         * @param {string} directoryName - Afiliação ou diretório dos ícones.
+         * @param {boolean} [resetCategory] - Indica se deve voltar à lista sem categoria.
+         */
+        function showDirectory(directoryName, resetCategory = true) {
+            activeDirectory = directoryName;
+            if (resetCategory) activeCategory = null;
+            selectButton(folderList, Array.from(folderList.children).find(button =>
+                button.dataset.directoryName === directoryName
+            ));
+            categoryList.innerHTML = '';
+            iconList.innerHTML = '';
+            const unclassified = (iconsByDirectory[directoryName] || []).filter(icon =>
+                !iconCategories.some(category => category.names.includes(icon.iconName))
+            );
+            if (unclassified.length && !activeCategory) {
+                const heading = document.createElement('div');
+                heading.className = 'icon-group-heading';
+                heading.textContent = 'Ícones sem classificação';
+                iconList.appendChild(heading);
+                renderIcons(unclassified);
+            }
+
+            iconCategories.forEach(category => {
+                const categoryButton = document.createElement('button');
+                categoryButton.type = 'button';
+                categoryButton.className = 'folder-button';
+                categoryButton.textContent = category.label;
+                categoryButton.setAttribute('aria-pressed', activeCategory === category.label ? 'true' : 'false');
+                categoryButton.addEventListener('click', () => {
+                    activeCategory = category.label;
+                    selectButton(categoryList, categoryButton);
+                    renderCategory(directoryName, category);
+                });
+                categoryList.appendChild(categoryButton);
+                if (activeCategory === category.label) renderCategory(directoryName, category);
+            });
+        }
+
+        /**
+         * Mostra uma categoria da afiliação ativa, incluindo os ícones C2 compartilhados.
+         * @param {string} directoryName - Afiliação selecionada.
+         * @param {Object} category - Categoria selecionada.
+         */
+        function renderCategory(directoryName, category) {
+            iconList.innerHTML = '';
+            const group = (iconsByDirectory[directoryName] || []).filter(icon =>
+                category.names.includes(icon.iconName)
+            );
+            if (category.label === 'Comunicações' && (iconsByDirectory.c2 || []).length) {
+                const heading = document.createElement('div');
+                heading.className = 'icon-group-heading';
+                heading.textContent = directoryName === 'friend' ? 'Amigo' : 'Inimigo';
+                iconList.appendChild(heading);
+                renderIcons(group);
+                const sharedHeading = document.createElement('div');
+                sharedHeading.className = 'icon-group-heading';
+                sharedHeading.textContent = 'C2 (comum)';
+                iconList.appendChild(sharedHeading);
+                renderIcons(iconsByDirectory.c2);
+            } else if (group.length) {
+                renderIcons(group);
+            } else {
+                const empty = document.createElement('p');
+                empty.textContent = 'Nenhum ícone nesta divisão.';
+                iconList.appendChild(empty);
+            }
+        }
+
+        /**
+         * Filtra o catálogo por nome, afiliação ou categoria.
+         * @param {string} query - Texto de busca normalizado.
+         */
+        function renderSearchResults(query) {
+            const normalize = value => String(value).normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR');
+            const terms = normalize(query).trim().split(/\s+/).filter(Boolean);
+            const affiliations = { friend: 'Amigo', enemy: 'Inimigo', c2: 'C2 comum' };
+            const matches = Object.values(iconsByDirectory).flat().filter(icon => {
+                const categoryNames = iconCategories
+                    .filter(category => category.names.includes(icon.iconName))
+                    .map(category => category.label);
+                if (icon.optionValue.startsWith('c2/')) categoryNames.push('Comunicações');
+                const searchableText = normalize([
+                    icon.iconName,
+                    icon.optionValue,
+                    affiliations[icon.optionValue.split('/')[0]] || '',
+                    ...categoryNames
+                ].join(' '));
+                return terms.every(term => searchableText.includes(term));
+            }).sort((a, b) => a.optionValue.localeCompare(b.optionValue, 'pt-BR'));
+
+            iconList.innerHTML = '';
+            if (!matches.length) {
+                const empty = document.createElement('p');
+                empty.textContent = 'Nenhum ícone encontrado.';
+                iconList.appendChild(empty);
+                return;
+            }
+
+            const groups = new Map();
+            matches.forEach(icon => {
+                const directoryName = icon.optionValue.split('/')[0];
+                if (!groups.has(directoryName)) groups.set(directoryName, []);
+                groups.get(directoryName).push(icon);
+            });
+            const directoryNames = ['friend', 'enemy', 'c2', ...groups.keys()];
+            [...new Set(directoryNames)].forEach(directoryName => {
+                const group = groups.get(directoryName);
+                if (!group) return;
+                const heading = document.createElement('div');
+                heading.className = 'icon-group-heading';
+                heading.textContent = affiliations[directoryName] || directoryName;
+                iconList.appendChild(heading);
+                renderIcons(group);
+            });
+        }
+
+        searchInput.addEventListener('input', () => {
+            if (searchInput.value.trim()) {
+                selectButton(folderList, null);
+                selectButton(categoryList, null);
+                renderSearchResults(searchInput.value);
+                return;
+            }
+            if (activeDirectory) {
+                showDirectory(activeDirectory, false);
+                return;
+            }
+            iconList.innerHTML = '';
+            const hint = document.createElement('p');
+            hint.textContent = 'Pesquise pelo nome ou escolha uma afiliação para navegar.';
+            iconList.appendChild(hint);
+        });
 
         const recentButton = document.createElement('button');
         recentButton.type = 'button';
@@ -114,6 +267,9 @@ window.PlanMilT.iconSelector = Object.freeze({
         recentButton.textContent = 'Ícones gerados anteriormente';
         recentButton.setAttribute('aria-pressed', 'false');
         recentButton.addEventListener('click', () => {
+            activeDirectory = null;
+            activeCategory = null;
+            searchInput.value = '';
             selectButton(folderList, recentButton);
             categoryList.innerHTML = '';
             iconList.innerHTML = '';
@@ -129,61 +285,21 @@ window.PlanMilT.iconSelector = Object.freeze({
             folderButton.type = 'button';
             folderButton.textContent = affiliation;
             folderButton.className = 'folder-button';
+            folderButton.dataset.directoryName = directoryName;
             folderButton.setAttribute('aria-pressed', 'false');
-
             folderButton.addEventListener('click', () => {
-                selectButton(folderList, folderButton);
-                categoryList.innerHTML = '';
-                iconList.innerHTML = '';
-                const unclassified = (iconsByDirectory[directoryName] || []).filter(icon =>
-                    !iconCategories.some(category => category.names.includes(icon.iconName))
-                );
-                if (unclassified.length) {
-                    const heading = document.createElement('div');
-                    heading.className = 'icon-group-heading';
-                    heading.textContent = 'Ícones sem classificação';
-                    iconList.appendChild(heading);
-                    renderIcons(unclassified);
-                }
-
-                iconCategories.forEach(category => {
-                    const categoryButton = document.createElement('button');
-                    categoryButton.type = 'button';
-                    categoryButton.className = 'folder-button';
-                    categoryButton.textContent = category.label;
-                    categoryButton.setAttribute('aria-pressed', 'false');
-                    categoryButton.addEventListener('click', () => {
-                        selectButton(categoryList, categoryButton);
-                        iconList.innerHTML = '';
-                        const group = (iconsByDirectory[directoryName] || []).filter(icon =>
-                            category.names.includes(icon.iconName)
-                        );
-                        if (category.label === 'Comunicações' && (iconsByDirectory.c2 || []).length) {
-                            const heading = document.createElement('div');
-                            heading.className = 'icon-group-heading';
-                            heading.textContent = affiliation;
-                            iconList.appendChild(heading);
-                            renderIcons(group);
-                            const sharedHeading = document.createElement('div');
-                            sharedHeading.className = 'icon-group-heading';
-                            sharedHeading.textContent = 'C2 (comum)';
-                            iconList.appendChild(sharedHeading);
-                            renderIcons(iconsByDirectory.c2);
-                        } else if (group.length) {
-                            renderIcons(group);
-                        } else {
-                            const empty = document.createElement('p');
-                            empty.textContent = 'Nenhum ícone nesta divisão.';
-                            iconList.appendChild(empty);
-                        }
-                    });
-                    categoryList.appendChild(categoryButton);
-                });
+                searchInput.value = '';
+                showDirectory(directoryName);
             });
 
             folderList.appendChild(folderButton);
         });
 
+        iconList.innerHTML = '';
+        const hint = document.createElement('p');
+        hint.textContent = 'Pesquise pelo nome ou escolha uma afiliação para navegar.';
+        iconList.appendChild(hint);
+        browser.appendChild(searchInput);
         browser.appendChild(folderList);
         browser.appendChild(categoryList);
         browser.appendChild(iconList);
@@ -199,6 +315,7 @@ window.PlanMilT.iconSelector = Object.freeze({
         return new Promise(resolve => {
             const dialog = document.createElement('dialog');
             dialog.className = 'icon-picker-dialog';
+            dialog.setAttribute('aria-label', 'Selecionar ícone');
             let choice = null;
             const choose = value => { choice = value; dialog.close(); };
             const title = document.createElement('h3');
