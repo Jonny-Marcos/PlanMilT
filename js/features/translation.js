@@ -9,6 +9,18 @@ window.PlanMilT.translation = (() => {
     let ready = false;
     let loading = false;
     const targets = ['google_translate_element', 'image_editor_google_translate_element'];
+    const observers = new WeakMap();
+
+    /**
+     * Identifica o seletor criado ou substituído de forma assíncrona pelo Google.
+     * @param {HTMLElement} element Contêiner do tradutor.
+     * @param {string} id Identificador do contêiner.
+     */
+    function identifyLanguageSelect(element, id) {
+        element.querySelectorAll('select.goog-te-combo').forEach(select => {
+            if (!select.id && !select.name) select.name = id + '_language';
+        });
+    }
 
     /**
      * Inicializa os controles existentes depois que o serviço estiver disponível.
@@ -22,6 +34,16 @@ window.PlanMilT.translation = (() => {
         targets.forEach(id => {
             const element = document.getElementById(id);
             if (!element) return;
+            if (!observers.has(element)) {
+                const observer = new MutationObserver(() => identifyLanguageSelect(element, id));
+                observer.observe(element, {
+                    childList: true,
+                    subtree: true,
+                    attributes: true,
+                    attributeFilter: ['class', 'id', 'name']
+                });
+                observers.set(element, observer);
+            }
             if (element.dataset.initialized && element.dataset.translationLanguages !== languages) {
                 element.replaceChildren();
                 delete element.dataset.initialized;
@@ -31,6 +53,7 @@ window.PlanMilT.translation = (() => {
                 element.dataset.initialized = 'true';
                 element.dataset.translationLanguages = languages;
             }
+            identifyLanguageSelect(element, id);
             element.hidden = false;
             const hidden = id === 'google_translate_element'
                 && document.getElementById('toggleControlsBtn')?.getAttribute('aria-pressed') === 'true';

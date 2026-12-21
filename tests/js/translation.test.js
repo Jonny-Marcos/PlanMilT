@@ -7,6 +7,16 @@ const test = require('node:test');
 const source = fs.readFileSync(path.join(__dirname, '../../js/features/translation.js'), 'utf8');
 const elevationToolsSource = fs.readFileSync(path.join(__dirname, '../../js/features/elevation-tools.js'), 'utf8');
 
+class FakeMutationObserver {
+    constructor(callback) { this.callback = callback; }
+    observe(element, options) { element.observer = this; this.options = options; }
+}
+
+function translationElement(element) {
+    if (element && !element.querySelectorAll) element.querySelectorAll = () => [];
+    return element;
+}
+
 async function startMapSettings({ online, restored = false, reject = false }) {
     const calls = [];
     const errors = [];
@@ -78,7 +88,7 @@ test('returning to the page refreshes disabled settings and ignores stale respon
         visibilityState: 'visible',
         addEventListener(name, callback) { handlers[name] = callback; },
         getElementById(id) {
-            return elements.get(id) || (id === 'close-btn' ? { addEventListener() {} } : null);
+            return translationElement(elements.get(id)) || (id === 'close-btn' ? { addEventListener() {} } : null);
         },
         createElement() { return {}; },
         head: { appendChild(script) { scripts.push(script); } }
@@ -98,7 +108,8 @@ test('returning to the page refreshes disabled settings and ignores stale respon
         }
     };
     const context = {
-        window, document, map: {}, L: { DomEvent: { on() {} } }, drawnItems: { on() {} },
+        window, document, MutationObserver: FakeMutationObserver,
+        map: {}, L: { DomEvent: { on() {} } }, drawnItems: { on() {} },
         console: { info() {}, error(...args) { errors.push(args); } }
     };
     vm.runInNewContext(source, context);
@@ -188,12 +199,52 @@ function harness() {
     const document = {
         head: { appendChild: element => scripts.push(element) },
         createElement: () => ({}),
-        getElementById: id => elements.get(id) || null
+        getElementById: id => translationElement(elements.get(id)) || null
     };
-    vm.runInNewContext(source, { window, document, console: { error: message => errors.push(message) } });
+    vm.runInNewContext(source, {
+        window, document, MutationObserver: FakeMutationObserver,
+        console: { error: message => errors.push(message) }
+    });
     const service = window.PlanMilT.translation;
     return { window, service, scripts, elements, calls, errors };
 }
+
+test('translation selects are identified on creation and asynchronous replacement in both controls', () => {
+    const { window, service, elements } = harness();
+    const mainSelect = {};
+    const editorSelect = {};
+    const main = { dataset: {}, style: {}, selects: [mainSelect] };
+    const editor = { dataset: {}, style: {}, selects: [] };
+    for (const element of [main, editor]) {
+        element.querySelectorAll = selector => {
+            assert.equal(selector, 'select.goog-te-combo');
+            return element.selects;
+        };
+    }
+    elements.set('google_translate_element', main);
+    elements.set('image_editor_google_translate_element', editor);
+    window.google = { translate: { TranslateElement: function () {} } };
+    service.configure({ enabled: true, languages: [] });
+    assert.equal(mainSelect.name, 'google_translate_element_language');
+    assert.equal(main.observer.options.subtree, true);
+    assert.equal(main.observer.options.attributes, true);
+    assert.deepEqual(Array.from(main.observer.options.attributeFilter), ['class', 'id', 'name']);
+    editor.selects = [editorSelect];
+    editor.observer.callback();
+    assert.equal(editorSelect.name, 'image_editor_google_translate_element_language');
+
+    const replacement = {};
+    const identified = { id: 'existing-id' };
+    const named = { name: 'existing-name' };
+    main.selects = [replacement, identified, named];
+    main.observer.callback();
+    assert.equal(replacement.name, 'google_translate_element_language');
+    assert.equal(identified.name, undefined);
+    assert.equal(named.name, 'existing-name');
+    const originalObserver = main.observer;
+    window.googleTranslateElementInit();
+    assert.equal(main.observer, originalObserver);
+});
 
 test('disabled translation does not contact Google or expose controls', () => {
     const { window, service, scripts, elements } = harness();

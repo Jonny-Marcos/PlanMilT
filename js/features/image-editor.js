@@ -114,6 +114,7 @@
             defaultMarkGeocode: false
         }).on('markgeocode', event => state.map.fitBounds(event.geocode.bbox));
         state.geocoderControl.addTo(state.map);
+        state.geocoderControl.getContainer().querySelector('input').id = 'imageEditorCitySearch';
 
         const imageTools = new L.Control({ position: 'topleft' });
         imageTools.onAdd = () => {

@@ -89,6 +89,8 @@
                     updateDrawControl(); // Atualiza a cor padrão no controle de desenho
                 }
             });
+            $('#colorPicker').spectrum('container').find('.sp-input')
+                .attr('id', 'drawingColorValue');
 
 
 
@@ -133,7 +135,7 @@
             });
 
             // Adicione o controle de busca ao mapa
-            L.Control.geocoder({
+            var mapGeocoder = L.Control.geocoder({
                 position: 'topright', // Posição do controle no mapa
                 placeholder: 'Buscar cidade...', // Texto de placeholder
                 errorMessage: 'Local não encontrado.',
@@ -150,6 +152,7 @@
                 // map.setView(latlng, 13); // Use um nível de zoom específico, se preferir
             })
                 .addTo(map);
+            mapGeocoder.getContainer().querySelector('input').id = 'mapCitySearch';
 
 
 

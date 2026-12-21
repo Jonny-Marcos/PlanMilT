@@ -191,6 +191,8 @@ test('theme editor initializes its map once and supports opening and closing in 
     };
     leaflet.tileLayer.wms = () => ({});
     const geocoderElement = new FakeElement();
+    const geocoderInput = {};
+    geocoderElement.querySelector = selector => selector === 'input' ? geocoderInput : null;
     geocoderElement.hidden = false;
     geocoderElement.style.display = '';
     leaflet.Control.geocoder = () => ({
@@ -355,6 +357,7 @@ test('theme editor initializes its map once and supports opening and closing in 
     assert.equal(map.initialZoom, 6);
     assert.equal(zoomControlElement.hidden, true);
     assert.equal(geocoderElement.hidden, false);
+    assert.equal(geocoderInput.id, 'imageEditorCitySearch');
     assert.ok(fabric.filterBackend instanceof Canvas2dFilterBackend);
     const mainMenu = document.getElementById('imageEditorMainMenu');
     const adjustmentMenu = document.getElementById('imageEditorAdjustmentMenu');
