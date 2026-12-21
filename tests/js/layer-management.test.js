@@ -171,6 +171,8 @@ test('catalog opens with recent layers and retains category recommendations', as
     const results = elements.layerCatalogResults;
     assert.equal(results.children.length, 1);
     assert.equal(results.children[0].children[1].children[0].textContent, 'Recente');
+    assert.match(results.children[0].children[0].id, /^layer-catalog-option-\d+$/);
+    assert.equal(results.children[0].children[0].name, 'layerCatalogSelection');
     assert.match(elements.layerCatalogStatus.textContent, /Últimas camadas/);
     results.children[0].children[0].checked = true;
     results.children[0].children[0].listeners.change();

@@ -190,6 +190,12 @@ test('icon selector loads paths and exposes the selected Leaflet icon', async ()
     const folderList = selectorContent.children[1];
     const categoryList = selectorContent.children[2];
     const iconList = selectorContent.children[3];
+    assert.match(searchInput.id, /^icon-browser-search-\d+$/);
+    const anotherBrowser = window.PlanMilT.iconSelector.createBrowser(
+        ['symbols/friend/beta.svg'],
+        { onSelectIcon() {}, onSelectSymbol() {} }
+    );
+    assert.notEqual(searchInput.id, anotherBrowser.children[0].id);
     assert.equal(folderList.children.length, 3);
 
     toggleButton.click();

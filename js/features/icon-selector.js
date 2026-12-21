@@ -5,6 +5,8 @@
  */
 window.PlanMilT = window.PlanMilT || {};
 
+let iconBrowserSequence = 0;
+
 const ICON_BROWSER_CATEGORIES = [
     { label: 'Infantaria', names: `bda-inf-amv bda-inf-bld bda-inf-bld-planejada bda-inf-mec bda-inf-mec-planejada bda-inf-mtz bda-inf-mtz-planejada bda-inf-pqdt
         btl-inf-amv btl-inf-bld btl-inf-mec btl-inf-mnth btl-inf-mtz btl-inf-pqdt cia-inf-bld cia-inf-mec cia-inf-mtz
@@ -69,6 +71,7 @@ window.PlanMilT.iconSelector = Object.freeze({
         const iconCategories = ICON_BROWSER_CATEGORIES;
 
         const searchInput = document.createElement('input');
+        searchInput.id = `icon-browser-search-${++iconBrowserSequence}`;
         searchInput.type = 'search';
         searchInput.className = 'icon-search';
         searchInput.placeholder = 'Buscar por nome ou categoria';

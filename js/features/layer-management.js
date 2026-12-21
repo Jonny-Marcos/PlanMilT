@@ -254,6 +254,7 @@
                     let searchTimer;
                     let searchGeneration = 0;
                     let serviceLoadGeneration = 0;
+                    let layerOptionIndex = 0;
                     let isLoadingLiveLayers = false;
                     const endpoint = 'php/endpoints/map-layer-catalog.php';
 
@@ -438,6 +439,8 @@
                                         row.className = 'layer-catalog-result';
                                         const checkbox = document.createElement('input');
                                         checkbox.type = 'checkbox';
+                                        checkbox.id = `layer-catalog-option-${layerOptionIndex++}`;
+                                        checkbox.name = 'layerCatalogSelection';
                                         checkbox.checked = selectedLayers.has(key);
                                         checkbox.setAttribute('aria-label', `Selecionar ${layer.title || layer.layerName}`);
 
