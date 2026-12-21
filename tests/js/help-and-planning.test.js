@@ -59,7 +59,11 @@ function setup(ready = Promise.resolve()) {
         document: {
             addEventListener(name, callback) { handlers[name] = callback; },
             getElementById(id) {
-                if (!elements[id]) elements[id] = { addEventListener(name, callback) { handlers[id] = callback; } };
+                if (!elements[id]) elements[id] = {
+                    attributes: {},
+                    addEventListener(name, callback) { handlers[id] = callback; },
+                    setAttribute(name, value) { this.attributes[name] = value; }
+                };
                 return elements[id];
             }
         },
@@ -93,23 +97,39 @@ test('welcome waits for shared resources and does not replace an active dialog',
     await fixture.handlers.DOMContentLoaded();
     assert.deepEqual(fixture.shown, [true]);
     fixture.handlers.helpButton();
-    assert.equal(fixture.alerts.at(-1).title, '<i class="fas fa-circle-question" aria-hidden="true"></i> Ajuda do PlanMilT');
+    assert.equal(fixture.alerts.at(-1).title, '<i class="fas fa-question-circle" aria-hidden="true"></i> Ajuda do PlanMilT');
     assert.deepEqual(fixture.shown, [true]);
     assert.equal(fixture.elements.helpWelcomeShow.boundStatus, fixture.elements.helpStorageError);
     fixture.handlers.helpOpenWelcome();
     assert.deepEqual(fixture.shown, [true, undefined]);
 });
 
-test('help groups current tools in accessible expandable sections', () => {
+test('help provides an icon-based guide and switches between one accessible topic at a time', () => {
     const fixture = setup();
     fixture.handlers.helpButton();
     const html = fixture.alerts.at(-1).html;
-    for (const term of ['<details', '<summary>', 'Dados do ponto', 'Simbologia militar',
-        'Recentes', 'KMZ', 'Criar tema', 'Predição de Enlace', 'Pequena (Rápida), com 72 radiais; Média (Padrão), com 180; ou Alta (Lenta), com 360 radiais',
-        'Penetração/Difração', 'Planejamento automático', 'Aparecer mensagem de boas-vindas',
-        'Salvar planejamento', 'nome do planejamento']) {
+    for (const term of ['aria-label="Assuntos da ajuda"', 'aria-controls="helpPanel-radio"',
+        'fa-broadcast-tower', 'fa-shield-alt', 'Simbologia militar', 'KMZ', 'Criar tema',
+        'Predição de Enlace', '72, 180 ou 360 radiais', 'Penetração/Difração',
+        'Planejamento automático', 'Pacotes offline', 'CORS', 'Open-Meteo', 'A0 a A4',
+        'Aparecer mensagem de boas-vindas', 'Salvar planejamento', 'senha']) {
         assert.ok(html.includes(term), term);
     }
+    assert.match(html, /id="helpPanel-start"[^>]*><h3/);
+    assert.match(html, /id="helpPanel-radio"[^>]* hidden>/);
+    fixture.handlers['helpTopic-radio']();
+    assert.equal(fixture.elements['helpPanel-start'].hidden, true);
+    assert.equal(fixture.elements['helpPanel-radio'].hidden, false);
+    assert.equal(fixture.elements['helpTopic-radio'].attributes['aria-pressed'], 'true');
+    assert.equal(fixture.elements['helpTopic-start'].attributes['aria-pressed'], 'false');
+    fixture.handlers['helpTopic-offline']();
+    assert.equal(fixture.elements['helpPanel-radio'].hidden, true);
+    assert.equal(fixture.elements['helpPanel-offline'].hidden, false);
+    const root = path.join(__dirname, '../..');
+    const iconCss = ['css/fontawesome-all.min.css', 'css/all.min.css']
+        .map(file => fs.readFileSync(path.join(root, file), 'utf8')).join('\n');
+    const iconNames = new Set((fixture.alerts.at(-1).title + html).match(/fa-[a-z0-9-]+/g));
+    for (const icon of iconNames) assert.ok(iconCss.includes(`.${icon}:before`), icon);
     assert.match(mainSource, /id="saveDrawings"[^>]*title="Salvar planejamento"/);
     assert.match(mainSource, /id="loadDrawings"[^>]*title="Carregar planejamento"/);
     assert.match(sharedLayersSource, /<label for="planNameInput">Insira os nomes dos planejamentos:<\/label>/);
@@ -131,6 +151,7 @@ test('help and welcome share the existing preference and preserve recent entries
             if (!elements[id]) elements[id] = {
                 children: [], textContent: '',
                 addEventListener(name, callback) { this[name] = callback; },
+                setAttribute(name, value) { this[name] = value; },
                 appendChild(child) { this.children.push(child); }
             };
             return elements[id];

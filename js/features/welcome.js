@@ -97,27 +97,44 @@ window.PlanMilT.welcome = (() => {
         if (automatic && state.hidden) return;
         Swal.fire({
             title: '<i class="fas fa-map-marked-alt" aria-hidden="true"></i> Bem-vindo ao PlanMilT',
-            customClass: { popup: 'planmilt-dialog' },
+            customClass: { popup: 'planmilt-dialog planmilt-welcome-modal' },
             html: `<style>
-                #welcomePanel { text-align: left; }
-                #welcomeRecent { max-height: 32vh; overflow-y: auto; margin: 0 0 1em; }
-                #welcomeRecent button { display: block; width: 100%; margin: .35em 0; overflow-wrap: anywhere; text-align: left; }
-                #welcomePanel label { display: flex; align-items: center; gap: .5em; }
-                #welcomePanel label input { width: auto; }
-                #welcomeStorageError { color: #a00000; }
-                #welcomePanel .welcome-tip { background: #eef4fa; border-left: 3px solid #435f88; padding: 10px 12px; }
+                .swal2-popup.planmilt-welcome-modal { width:min(760px,calc(100vw - 28px))!important; padding:18px!important; }
+                #welcomePanel { text-align:left; color:#27364a; }
+                #welcomePanel .welcome-intro { margin:0 0 10px; color:#526175; }
+                #welcomePanel .welcome-steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+                #welcomePanel .welcome-step { padding:10px; border:1px solid #d3dce7; border-radius:8px; background:#f5f8fb; line-height:1.35; }
+                #welcomePanel .welcome-step i { color:#435f88; margin-right:5px; }
+                #welcomePanel .welcome-step strong { display:block; margin-bottom:3px; color:#344c6d; }
+                #welcomePanel .welcome-tip { display:flex; gap:9px; margin:10px 0; padding:9px 12px; border-radius:6px; background:#eef4fa; }
+                #welcomePanel .welcome-tip i { color:#435f88; margin-top:3px; }
+                #welcomePanel h3 { margin:10px 0 3px; color:#344c6d; font-size:15px; }
+                #welcomePanel .welcome-recent-info { margin:0 0 6px; color:#526175; font-size:12px; }
+                #welcomeRecent { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin:0 0 10px; }
+                #welcomeRecent button { width:100%; min-width:0; margin:0; padding:8px 10px; border:1px solid #c5d0df; border-radius:6px; background:#fff; color:#344c6d; font:600 13px/1.3 sans-serif; overflow-wrap:anywhere; text-align:left; cursor:pointer; }
+                #welcomeRecent button:hover { background:#e6edf7; }
+                #welcomePanel button:focus-visible, #welcomePanel input:focus-visible { outline:3px solid #435f88; outline-offset:2px; }
+                #welcomePanel label { display:flex; align-items:center; gap:8px; }
+                #welcomePanel label input { width:auto; margin:0; }
+                #welcomeStorageError { margin:3px 0 0; color:#a00000; }
+                @media (max-width:560px) { #welcomePanel .welcome-steps { grid-template-columns:1fr; gap:5px; } #welcomePanel .welcome-step { padding:6px 9px; } #welcomePanel .welcome-step strong { display:inline; margin-right:4px; } #welcomeRecent { grid-template-columns:1fr; } }
             </style><div id="welcomePanel">
-                <p>Planeje, desenhe e salve suas atividades no mapa.</p>
-                <p class="welcome-tip"><strong>Dica:</strong> <span id="welcomeTip"></span></p>
-                <h3>Planejamentos recentes</h3>
-                <p>Salvos ou carregados neste navegador. A lista pode ser apagada ao limpar os dados do navegador; não contém senhas nem desenhos.</p>
+                <p class="welcome-intro">Um espaço para organizar seu planejamento tático, analisar o terreno e compartilhar resultados.</p>
+                <div class="welcome-steps">
+                    <div class="welcome-step"><strong><i class="fas fa-map-marked-alt" aria-hidden="true"></i> Explore</strong> Enquadre a área e escolha as camadas.</div>
+                    <div class="welcome-step"><strong><i class="fas fa-shield-alt" aria-hidden="true"></i> Planeje</strong> Desenhe, use símbolos e analise o terreno.</div>
+                    <div class="welcome-step"><strong><i class="fas fa-save" aria-hidden="true"></i> Guarde</strong> Salve no servidor ou exporte um KMZ.</div>
+                </div>
+                <p class="welcome-tip"><i class="fas fa-lightbulb" aria-hidden="true"></i><span><strong>Dica:</strong> <span id="welcomeTip"></span></span></p>
+                <h3><i class="fas fa-history" aria-hidden="true"></i> Planejamentos recentes</h3>
+                <p class="welcome-recent-info">Salvos ou carregados neste navegador. A lista não contém senhas nem desenhos e pode ser apagada ao limpar os dados do site.</p>
                 <div id="welcomeRecent"></div>
                 <label><input id="welcomeShow" type="checkbox"> Aparecer mensagem de boas-vindas ao abrir</label>
                 <p id="welcomeStorageError" role="status"></p>
             </div>`,
             showCancelButton: true,
             confirmButtonText: '<i class="fas fa-play" aria-hidden="true"></i> Começar',
-            cancelButtonText: '<i class="fas fa-circle-question" aria-hidden="true"></i> Ajuda',
+            cancelButtonText: '<i class="fas fa-question-circle" aria-hidden="true"></i> Ajuda',
             reverseButtons: true,
             didOpen: () => {
                 document.getElementById('welcomeTip').textContent = tips[Math.floor(Math.random() * tips.length)];

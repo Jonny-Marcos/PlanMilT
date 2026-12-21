@@ -116,6 +116,19 @@ test('welcome selects a tip for each opening without adding it to local storage'
     assert.ok(fixture.elements.welcomeTip.textContent.length > 10);
 });
 
+test('welcome introduces the planning workflow with recognizable icons and preserves access to help', () => {
+    const fixture = setup();
+    fixture.welcome.show();
+    const dialog = fixture.calls[0];
+    for (const term of ['fa-map-marked-alt', 'fa-shield-alt', 'fa-save', 'Explore',
+        'Planeje', 'Guarde', 'Planejamentos recentes', 'não contém senhas nem desenhos']) {
+        assert.ok(dialog.html.includes(term), term);
+    }
+    assert.match(dialog.confirmButtonText, /Começar/);
+    assert.match(dialog.cancelButtonText, /Ajuda/);
+    assert.doesNotMatch(dialog.html, /#welcomeRecent\s*\{[^}]*overflow-y/);
+});
+
 test('tips are chosen from different positions using random values', () => {
     const fixture = setup();
     fixture.math.random = () => 0;
