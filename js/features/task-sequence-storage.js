@@ -48,7 +48,7 @@ window.PlanMilT.taskSequenceStorage = Object.freeze({
 
                         // Passo 2: Selecionar a sequência a deletar
                         const { value: selectedSequence } = await Swal.fire({
-                            title: '<i class="fas fa-list-check" aria-hidden="true"></i> Selecionar sequência para exclusão',
+                            title: '<i class="fas fa-tasks" aria-hidden="true"></i> Selecionar sequência para exclusão',
                             customClass: { popup: 'planmilt-dialog planmilt-dialog-compact' },
                             input: 'select',
                             inputOptions: sequences.reduce((options, name) => {

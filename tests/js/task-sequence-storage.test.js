@@ -1,4 +1,6 @@
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const test = require('node:test');
 
 global.window = {};
@@ -96,6 +98,11 @@ test('deleting a sequence requires confirmation and updates the shared list', as
 
     await harness.storage.deleteTaskSequence();
 
+    const selectionTitle = harness.alerts[0][0].title;
+    const icon = selectionTitle.match(/class="fas (fa-[a-z-]+)"/);
+    assert.ok(icon, 'O seletor deve apresentar um ícone no título.');
+    const iconStyles = fs.readFileSync(path.join(__dirname, '../../css/all.min.css'), 'utf8');
+    assert.ok(iconStyles.includes(`.${icon[1]}:before`), 'O ícone deve existir na fonte local.');
     assert.equal(harness.requests[0].options.body.get('action'), 'load');
     assert.equal(harness.requests[1].options.body.get('action'), 'delete_sequence');
     assert.equal(harness.requests[1].options.body.get('name'), 'Sequence A');
